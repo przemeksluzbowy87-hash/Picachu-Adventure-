@@ -1,1063 +1,1737 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Pikachu Adventure</title>
-  <style>
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-    body {
-      margin: 0;
-      padding: 0;
-      background: #111622;
-      color: #fff;
-      font-family: "Courier New", Courier, monospace;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      overflow: hidden;
-    }
-    #game-wrap {
-      position: relative;
-      width: 100%;
-      max-width: 900px;
-      border: 4px solid #f7d02c;
-      border-radius: 10px;
-      overflow: hidden;
-      box-shadow: 0 12px 40px rgba(0,0,0,0.65);
-      background: #000;
-    }
-    canvas {
-      display: block;
-      width: 100%;
-      height: auto;
-      image-rendering: pixelated;
-    }
-    #hud {
-      position: absolute;
-      top: 8px;
-      left: 12px;
-      right: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      pointer-events: none;
-      font-size: 16px;
-      font-weight: bold;
-      text-shadow: 2px 2px 0 #000;
-      z-index: 5;
-    }
-    #hud-left, #hud-right {
-      display: flex;
-      gap: 14px;
-      align-items: center;
-    }
-    #mute-btn {
-      pointer-events: auto;
-      background: rgba(0,0,0,0.55);
-      color: #fff;
-      border: 2px solid #f7d02c;
-      border-radius: 6px;
-      padding: 4px 10px;
-      cursor: pointer;
-      font-size: 15px;
-      font-family: inherit;
-    }
-    #overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(12, 16, 28, 0.84);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 20px;
-      z-index: 10;
-    }
-    #overlay h1 {
-      margin: 0 0 8px;
-      font-size: clamp(28px, 5vw, 44px);
-      color: #f7d02c;
-      text-shadow: 4px 4px 0 #2a75bb;
-      letter-spacing: 2px;
-    }
-    #overlay p {
-      margin: 6px 0 14px;
-      color: #dbe7ff;
-      font-size: clamp(13px, 2vw, 15px);
-      max-width: 560px;
-      line-height: 1.5;
-    }
-    #level-select {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-    .lvl-btn {
-      background: #1f2b44;
-      color: #fff;
-      border: 2px solid #6b88c4;
-      border-radius: 6px;
-      padding: 6px 10px;
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: bold;
-    }
-    .lvl-btn.active {
-      background: #2a75bb;
-      border-color: #f7d02c;
-      color: #f7d02c;
-    }
-    #start-btn {
-      background: #f7d02c;
-      color: #111622;
-      border: 3px solid #2a75bb;
-      border-radius: 8px;
-      padding: 12px 32px;
-      font-size: 20px;
-      font-weight: bold;
-      font-family: inherit;
-      cursor: pointer;
-      box-shadow: 0 5px 0 #1b4d7d;
-    }
-    #start-btn:active { transform: translateY(2px); box-shadow: 0 3px 0 #1b4d7d; }
-    #touch-controls {
-      display: none;
-      width: 100%;
-      max-width: 900px;
-      justify-content: space-between;
-      padding: 10px 6px 2px;
-      gap: 10px;
-    }
-    .touch-group { display: flex; gap: 10px; }
-    .t-btn {
-      width: 68px;
-      height: 56px;
-      border-radius: 10px;
-      border: 2px solid #f7d02c;
-      background: rgba(42, 117, 187, 0.35);
-      color: #fff;
-      font-size: 22px;
-      font-weight: bold;
-      font-family: inherit;
-      touch-action: manipulation;
-    }
-    .t-btn.jump { width: 96px; font-size: 15px; background: rgba(247, 208, 44, 0.25); }
-    @media (hover: none) and (pointer: coarse), (max-width: 720px) {
-      #touch-controls { display: flex; }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Pikachu Adventure - 5 Poziomów</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body {
+            font-family: 'Press Start 2P', monospace;
+            background-color: #111827;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            touch-action: none;
+        }
+        canvas {
+            display: block;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            width: 100%;
+            height: 100%;
+        }
+        .pixel-btn {
+            border: 4px solid #1f2937;
+            box-shadow: 0 6px 0 #1f2937, inset 0 4px 0 rgba(255,255,255,0.4);
+            transition: transform 0.05s, box-shadow 0.05s;
+        }
+        .pixel-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #1f2937, inset 0 2px 0 rgba(255,255,255,0.4);
+        }
+        .lvl-btn {
+            border: 2px solid #fde047;
+            transition: transform 0.08s, background-color 0.1s;
+        }
+        .lvl-btn.active {
+            background-color: #facc15;
+            color: #111827;
+            transform: scale(1.06);
+            box-shadow: 0 0 12px rgba(250, 204, 21, 0.7);
+        }
+        .touch-btn {
+            background: rgba(255, 255, 255, 0.25);
+            border: 3px solid rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(4px);
+            border-radius: 14px;
+            color: white;
+            text-shadow: 2px 2px 0 #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .touch-btn:active {
+            background: rgba(255, 255, 255, 0.5);
+            transform: scale(0.95);
+        }
+
+        /* ===== RESPONSYWNY UKŁAD 16:9 ===== */
+        html, body {
+            width: 100%;
+            min-width: 0;
+            min-height: 100%;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            height: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: max(8px, env(safe-area-inset-top))
+                     max(8px, env(safe-area-inset-right))
+                     max(8px, env(safe-area-inset-bottom))
+                     max(8px, env(safe-area-inset-left));
+            background: #111827;
+        }
+
+        #game-wrapper {
+            position: relative;
+            width: min(100%, 1024px, calc((100dvh - 16px) * 16 / 9));
+            height: auto;
+            aspect-ratio: 16 / 9;
+            max-width: 1024px;
+            max-height: calc(100dvh - 16px);
+            flex: 0 0 auto;
+            border: 3px solid #facc15;
+            border-radius: 12px;
+            isolation: isolate;
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            aspect-ratio: 16 / 9;
+            object-fit: fill;
+        }
+
+        #hud {
+            gap: 8px;
+            padding: clamp(6px, 1.5vw, 16px);
+            font-size: clamp(7px, 1.05vw, 12px);
+        }
+
+        #hud > div:nth-child(2) {
+            gap: clamp(6px, 2vw, 24px);
+        }
+
+        #hud .text-center {
+            white-space: nowrap;
+        }
+
+        #muteBtn {
+            padding: clamp(4px, 0.8vw, 8px);
+            font-size: clamp(9px, 1vw, 12px);
+        }
+
+        #startScreen, #overlayScreen {
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
+        }
+
+        #startScreen {
+            padding: clamp(8px, 2.5vw, 24px);
+            gap: clamp(2px, 0.6vw, 8px);
+        }
+
+        #startScreen > div:first-child {
+            font-size: clamp(16px, 3.2vw, 36px);
+            line-height: 1.15;
+            margin-bottom: clamp(3px, 0.8vw, 12px);
+        }
+
+        #startScreen > div:nth-child(2) {
+            font-size: clamp(6px, 0.85vw, 10px);
+            line-height: 1.5;
+            padding: clamp(6px, 1.2vw, 14px);
+            margin-bottom: clamp(4px, 1vw, 12px);
+        }
+
+        #startScreen > div:nth-child(3) {
+            margin-bottom: clamp(5px, 1.2vw, 16px);
+        }
+
+        #levelSelect {
+            gap: clamp(4px, 0.8vw, 9px);
+        }
+
+        .lvl-btn {
+            font-size: clamp(6px, 0.85vw, 10px);
+            padding: clamp(5px, 0.8vw, 9px) clamp(6px, 1.1vw, 13px);
+        }
+
+        #startBtn, #overlayBtn {
+            padding: clamp(7px, 1.2vw, 14px) clamp(14px, 2.5vw, 30px);
+            font-size: clamp(9px, 1.2vw, 16px);
+            flex: 0 0 auto;
+        }
+
+        #touchControls {
+            bottom: clamp(6px, 1.5vw, 16px);
+            left: clamp(6px, 1.5vw, 16px);
+            right: clamp(6px, 1.5vw, 16px);
+        }
+
+        .touch-btn {
+            width: clamp(42px, 6.5vw, 68px);
+            height: clamp(42px, 6.5vw, 68px);
+            font-size: clamp(16px, 2.2vw, 24px);
+            border-radius: clamp(8px, 1.4vw, 14px);
+            touch-action: none;
+        }
+
+        #btnJump {
+            width: clamp(58px, 8vw, 84px);
+            height: clamp(58px, 8vw, 84px);
+            font-size: clamp(9px, 1.4vw, 16px);
+        }
+
+        @media (max-width: 767px) {
+            #game-wrapper {
+                width: min(100%, 1024px, calc((100dvh - 16px) * 16 / 9));
+                border-width: 2px;
+                border-radius: 8px;
+            }
+
+            #hud {
+                padding: 5px 6px;
+                font-size: clamp(6px, 1.65vw, 9px);
+            }
+
+            #hud > div:nth-child(2) {
+                gap: clamp(4px, 1.6vw, 10px);
+            }
+
+            #hud .text-gray-200 {
+                margin-bottom: 2px;
+            }
+
+            #hud-hearts span {
+                font-size: clamp(10px, 2.5vw, 16px);
+            }
+
+            #hud-power {
+                font-size: clamp(5px, 1.2vw, 8px);
+            }
+
+            #muteBtn {
+                padding: 3px 4px;
+                border-radius: 5px;
+            }
+
+            #startScreen {
+                justify-content: center;
+                padding: 5px 8px;
+            }
+
+            #startScreen > div:first-child {
+                font-size: clamp(13px, 4vw, 25px);
+                margin-bottom: 3px;
+                letter-spacing: 0;
+            }
+
+            #startScreen > div:nth-child(2) {
+                max-width: 92%;
+                font-size: clamp(5px, 1.35vw, 8px);
+                line-height: 1.35;
+                padding: 5px 7px;
+                margin-bottom: 4px;
+            }
+
+            #startScreen > div:nth-child(3) {
+                width: 100%;
+                margin-bottom: 5px;
+            }
+
+            #startScreen > div:nth-child(3) > div:first-child {
+                font-size: clamp(6px, 1.5vw, 9px);
+                margin-bottom: 4px;
+            }
+
+            #levelSelect {
+                gap: 4px;
+            }
+
+            .lvl-btn {
+                font-size: clamp(5px, 1.3vw, 8px);
+                padding: 4px 6px;
+                border-radius: 5px;
+            }
+
+            #startBtn, #overlayBtn {
+                font-size: clamp(8px, 1.8vw, 11px);
+                padding: 6px 12px;
+                border-width: 2px;
+                border-radius: 7px;
+                box-shadow: 0 3px 0 #1f2937, inset 0 2px 0 rgba(255,255,255,0.4);
+            }
+
+            #touchControls {
+                display: none;
+                bottom: 5px;
+                left: 6px;
+                right: 6px;
+            }
+
+            #touchControls:not(.hidden) {
+                display: flex;
+            }
+
+            #touchControls > div:first-child {
+                gap: 6px;
+            }
+
+            .touch-btn {
+                width: clamp(38px, 13vw, 54px);
+                height: clamp(38px, 13vw, 54px);
+                border-width: 2px;
+                border-radius: 9px;
+            }
+
+            #btnJump {
+                width: clamp(52px, 16vw, 66px);
+                height: clamp(52px, 16vw, 66px);
+                font-size: clamp(8px, 2.3vw, 11px);
+            }
+
+            #overlayScreen {
+                padding: 8px;
+            }
+
+            #overlayTitle {
+                font-size: clamp(12px, 3.5vw, 22px);
+                margin-bottom: 6px;
+            }
+
+            #overlaySubtitle, #overlayStats {
+                font-size: clamp(6px, 1.5vw, 9px);
+                line-height: 1.5;
+                margin-bottom: 8px;
+            }
+        }
+
+        @media (max-height: 420px) {
+            #startScreen {
+                justify-content: flex-start;
+            }
+            #startScreen > div:nth-child(2) {
+                display: none;
+            }
+            #startScreen > div:first-child {
+                font-size: clamp(12px, 3vw, 22px);
+            }
+            #startScreen > div:nth-child(3) {
+                margin-bottom: 4px;
+            }
+        }
+
+        @media (orientation: portrait) and (max-width: 767px) {
+            body::before {
+                content: "Aby uzyskać najlepszy widok, obróć telefon poziomo";
+                position: fixed;
+                top: 8px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: max-content;
+                max-width: calc(100vw - 24px);
+                color: #cbd5e1;
+                font: 9px Arial, sans-serif;
+                text-align: center;
+                pointer-events: none;
+                z-index: 50;
+                opacity: 0.85;
+            }
+        }
+    </style>
 </head>
-<body>
-  <div id="game-wrap">
-    <canvas id="game" width="900" height="480"></canvas>
-    <div id="hud">
-      <div id="hud-left">
-        <span id="hud-level">1-1 Łąka Kanto</span>
-        <span id="hud-hp">❤️❤️❤️</span>
-      </div>
-      <div id="hud-right">
-        <span id="hud-score">PKT: 0</span>
-        <span id="hud-balls">⚪ 0</span>
-        <button id="mute-btn" title="Dźwięk">🔊</button>
-      </div>
+<body class="h-screen w-screen flex items-center justify-center bg-gray-900">
+
+    <!-- Główny kontener gry -->
+    <div id="game-wrapper" class="relative w-full h-full max-w-[1024px] max-h-[600px] bg-sky-400 shadow-2xl overflow-hidden md:rounded-2xl md:border-4 md:border-yellow-400">
+        
+        <!-- Canvas gry -->
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- HUD -->
+        <div id="hud" class="hidden absolute top-0 left-0 right-0 p-3 md:p-4 flex justify-between items-start pointer-events-none z-10 text-white text-[10px] md:text-xs" style="text-shadow: 2px 2px 0 #000;">
+            <div class="flex flex-col gap-2">
+                <div class="flex items-center gap-1" id="hud-hearts"></div>
+                <div id="hud-power" class="hidden text-yellow-300 animate-pulse">⚡ SUPER MOC!</div>
+            </div>
+            
+            <div class="flex gap-3 md:gap-6 items-center">
+                <div class="text-center">
+                    <div class="text-gray-200 mb-1">POZIOM</div>
+                    <div id="hud-level" class="text-yellow-300">1-1</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-gray-200 mb-1">POKEBALLE</div>
+                    <div class="flex items-center justify-center gap-1">
+                        <span class="inline-block w-3 h-3 rounded-full border-2 border-black bg-gradient-to-b from-red-500 from-50% to-white to-50%"></span>
+                        <span id="hud-balls">0</span>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <div class="text-gray-200 mb-1">PUNKTY</div>
+                    <div id="hud-score">00000</div>
+                </div>
+            </div>
+
+            <!-- Przycisk wyciszenia -->
+            <button id="muteBtn" class="pointer-events-auto bg-black/50 hover:bg-black/70 border-2 border-white rounded-lg p-2 text-xs leading-none cursor-pointer" title="Wycisz / Włącz dźwięk">
+                🔊
+            </button>
+        </div>
+
+        <!-- Ekran startowy -->
+        <div id="startScreen" class="absolute inset-0 bg-gradient-to-b from-sky-500/95 to-emerald-800/95 flex flex-col items-center justify-center p-4 md:p-6 text-center z-20">
+            <div class="mb-3 text-yellow-300 text-xl md:text-4xl tracking-wider leading-tight" style="text-shadow: 4px 4px 0 #1f2937;">
+                PIKACHU<br>ADVENTURE
+            </div>
+
+            <div class="text-white text-[9px] md:text-xs mb-4 bg-black/45 p-3 md:p-4 rounded-xl border-2 border-yellow-400/70 max-w-lg leading-relaxed">
+                <p class="mb-1 text-yellow-300">STEROWANIE:</p>
+                <p>⬅️ ➡️ / A D — Ruch | ⬆️ / W / SPACJA — Skok (2× Double Jump!)</p>
+                <p class="mt-2 text-gray-200">Skacz na wrogów od góry. Zbieraj Poké Balle (+100) i Jagody z bloków [?].</p>
+            </div>
+
+            <!-- Wybór poziomu -->
+            <div class="mb-5 w-full max-w-xl">
+                <div class="text-yellow-200 text-[10px] mb-2">WYBIERZ POZIOM:</div>
+                <div id="levelSelect" class="flex flex-wrap justify-center gap-2">
+                    <button data-level="0" class="lvl-btn active bg-black/50 text-white text-[9px] md:text-[10px] px-3 py-2 rounded-lg cursor-pointer">1-1 Łąka</button>
+                    <button data-level="1" class="lvl-btn bg-black/50 text-white text-[9px] md:text-[10px] px-3 py-2 rounded-lg cursor-pointer">1-2 Góry</button>
+                    <button data-level="2" class="lvl-btn bg-black/50 text-white text-[9px] md:text-[10px] px-3 py-2 rounded-lg cursor-pointer">1-3 Las</button>
+                    <button data-level="3" class="lvl-btn bg-black/50 text-white text-[9px] md:text-[10px] px-3 py-2 rounded-lg cursor-pointer">1-4 Plaża</button>
+                    <button data-level="4" class="lvl-btn bg-black/50 text-white text-[9px] md:text-[10px] px-3 py-2 rounded-lg cursor-pointer">1-5 Wulkan</button>
+                </div>
+            </div>
+
+            <button id="startBtn" class="pixel-btn bg-yellow-400 hover:bg-yellow-300 text-gray-900 px-8 py-4 rounded-xl text-sm md:text-lg cursor-pointer">
+                ZAGRAJ
+            </button>
+        </div>
+
+        <!-- Ekran Game Over / Zwycięstwo / Następny poziom -->
+        <div id="overlayScreen" class="hidden absolute inset-0 bg-black/80 flex flex-col items-center justify-center p-6 text-center z-30">
+            <div id="overlayTitle" class="text-xl md:text-4xl mb-4" style="text-shadow: 4px 4px 0 #000;"></div>
+            <div id="overlaySubtitle" class="text-white text-[10px] md:text-sm mb-6 leading-loose max-w-md"></div>
+            <div class="text-yellow-300 text-[10px] md:text-sm mb-8" id="overlayStats"></div>
+            <button id="overlayBtn" class="pixel-btn bg-yellow-400 hover:bg-yellow-300 text-gray-900 px-8 py-4 rounded-xl text-xs md:text-base cursor-pointer">
+                ZAGRAJ PONOWNIE
+            </button>
+        </div>
+
+        <!-- Sterowanie dotykowe (mobile) -->
+        <div id="touchControls" class="hidden absolute bottom-4 left-4 right-4 flex justify-between items-end pointer-events-none z-10 md:hidden">
+            <div class="flex gap-3 pointer-events-auto">
+                <button id="btnLeft" class="touch-btn w-16 h-16 text-2xl">◀</button>
+                <button id="btnRight" class="touch-btn w-16 h-16 text-2xl">▶</button>
+            </div>
+            <div class="pointer-events-auto">
+                <button id="btnJump" class="touch-btn w-20 h-20 text-lg font-bold bg-yellow-400/30 border-yellow-300">SKOK</button>
+            </div>
+        </div>
     </div>
 
-    <div id="overlay">
-      <h1 id="ov-title">PIKACHU ADVENTURE</h1>
-      <p id="ov-desc">
-        Sterowanie: <b>A/D</b> lub <b>←/→</b> (ruch) • <b>Spacja / W / ↑</b> (skok &amp; <b>podwójny skok</b> z iskrami)<br/>
-        Skacz na dzikie Pokémony, uderzaj w bloki <b>[?]</b> po Poké Balle (+100) i Jagody (Super Moc)!
-      </p>
-      <div id="level-select"></div>
-      <button id="start-btn">ZAGRAJ</button>
-    </div>
-  </div>
+    <script>
+        /**
+         * =================================================================
+         *  PIKACHU ADVENTURE - 5 POZIOMÓW + NOWI PRZECIWNICY + MUZYKA
+         * =================================================================
+         */
 
-  <div id="touch-controls">
-    <div class="touch-group">
-      <button class="t-btn" id="btn-left">◀</button>
-      <button class="t-btn" id="btn-right">▶</button>
-    </div>
-    <div class="touch-group">
-      <button class="t-btn jump" id="btn-jump">SKOK</button>
-    </div>
-  </div>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
 
-<script>
-(() => {
-  const canvas = document.getElementById("game");
-  const ctx = canvas.getContext("2d");
-  const overlay = document.getElementById("overlay");
-  const ovTitle = document.getElementById("ov-title");
-  const ovDesc = document.getElementById("ov-desc");
-  const startBtn = document.getElementById("start-btn");
-  const muteBtn = document.getElementById("mute-btn");
-  const levelSelect = document.getElementById("level-select");
+        // Elementy UI
+        const startScreen = document.getElementById('startScreen');
+        const overlayScreen = document.getElementById('overlayScreen');
+        const overlayTitle = document.getElementById('overlayTitle');
+        const overlaySubtitle = document.getElementById('overlaySubtitle');
+        const overlayStats = document.getElementById('overlayStats');
+        const overlayBtn = document.getElementById('overlayBtn');
+        const startBtn = document.getElementById('startBtn');
+        const levelSelect = document.getElementById('levelSelect');
+        const hud = document.getElementById('hud');
+        const hudHearts = document.getElementById('hud-hearts');
+        const hudLevel = document.getElementById('hud-level');
+        const hudBalls = document.getElementById('hud-balls');
+        const hudScore = document.getElementById('hud-score');
+        const hudPower = document.getElementById('hud-power');
+        const muteBtn = document.getElementById('muteBtn');
+        const touchControls = document.getElementById('touchControls');
 
-  const hudLevel = document.getElementById("hud-level");
-  const hudHp = document.getElementById("hud-hp");
-  const hudScore = document.getElementById("hud-score");
-  const hudBalls = document.getElementById("hud-balls");
+        // Stała rozdzielczość logiczna 16:9. CSS dopasowuje obraz do ekranu,
+        // dzięki czemu świat gry nie zmienia proporcji na telefonach.
+        const GAME_W = 960;
+        const GAME_H = 540;
 
-  const W = canvas.width;
-  const H = canvas.height;
-  const GROUND_Y = 410;
-
-  // --- AUDIO (Web Audio API + bezpieczny try/catch) ---
-  let audioCtx = null;
-  let muted = false;
-  let bgmTimer = null;
-  let bgmStep = 0;
-
-  function initAudio() {
-    try {
-      if (!audioCtx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) audioCtx = new AC();
-      }
-      if (audioCtx && audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
-      }
-    } catch (_) {}
-  }
-
-  function tone(freq, dur, type = "square", vol = 0.08, slideTo = null) {
-    if (muted || !audioCtx) return;
-    try {
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
-      gain.gain.setValueAtTime(vol, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + dur);
-    } catch (_) {}
-  }
-
-  const SFX = {
-    jump: () => tone(360, 0.14, "square", 0.07, 620),
-    doubleJump: () => {
-      tone(520, 0.09, "square", 0.07, 880);
-      setTimeout(() => tone(780, 0.12, "triangle", 0.06, 1180), 45);
-    },
-    coin: () => {
-      tone(988, 0.07, "square", 0.06);
-      setTimeout(() => tone(1319, 0.14, "square", 0.06), 60);
-    },
-    berry: () => {
-      tone(523, 0.08, "triangle", 0.08);
-      setTimeout(() => tone(659, 0.08, "triangle", 0.08), 70);
-      setTimeout(() => tone(784, 0.18, "triangle", 0.08), 140);
-    },
-    stomp: () => tone(240, 0.11, "sawtooth", 0.08, 90),
-    hurt: () => tone(190, 0.28, "sawtooth", 0.09, 75),
-    win: () => {
-      [523, 659, 784, 1046].forEach((n, i) =>
-        setTimeout(() => tone(n, 0.16, "square", 0.07), i * 100)
-      );
-    }
-  };
-
-  const BGM_TRACKS = [
-    { tempo: 210, wave: "square", notes: [330,392,523,392,330,294,262,0, 330,392,587,523,440,392,0,0] },
-    { tempo: 185, wave: "triangle", notes: [262,311,392,311,233,294,349,294, 262,311,466,392,349,311,262,0] },
-    { tempo: 240, wave: "triangle", notes: [220,262,247,208,220,330,294,0, 196,247,220,175,196,262,247,0] },
-    { tempo: 175, wave: "square", notes: [392,494,587,494,440,523,659,523, 392,494,587,784,659,587,494,0] },
-    { tempo: 150, wave: "sawtooth", notes: [165,165,196,220,165,165,247,220, 147,147,196,220,262,247,220,196] }
-  ];
-
-  function stopBGM() {
-    if (bgmTimer) {
-      clearInterval(bgmTimer);
-      bgmTimer = null;
-    }
-  }
-
-  function startBGM(levelIdx) {
-    stopBGM();
-    if (muted) return;
-    const track = BGM_TRACKS[levelIdx % BGM_TRACKS.length];
-    bgmStep = 0;
-    bgmTimer = setInterval(() => {
-      if (muted || state !== "playing") return;
-      const n = track.notes[bgmStep % track.notes.length];
-      if (n > 0) tone(n, track.tempo / 1150, track.wave, 0.025);
-      bgmStep++;
-    }, track.tempo);
-  }
-
-  muteBtn.addEventListener("click", () => {
-    muted = !muted;
-    muteBtn.textContent = muted ? "🔇" : "🔊";
-    if (muted) stopBGM();
-    else if (state === "playing") startBGM(currentLevelIdx);
-  });
-
-  // --- DEFINICJA 5 POZIOMÓW ---
-  const LEVELS = [
-    {
-      name: "1-1 Łąka Kanto",
-      theme: "meadow",
-      length: 2500,
-      skyTop: "#5cb8ff", skyBot: "#d9f4ff",
-      ground: "#48a832", dirt: "#8c562b",
-      plats: [
-        { x: 260, y: 315, w: 130, h: 20 },
-        { x: 480, y: 260, w: 150, h: 20 },
-        { x: 820, y: 310, w: 160, h: 20 },
-        { x: 1180, y: 250, w: 140, h: 20 },
-        { x: 1500, y: 300, w: 180, h: 20 },
-        { x: 1920, y: 260, w: 140, h: 20 }
-      ],
-      blocks: [
-        { x: 310, y: 220, item: "ball" },
-        { x: 540, y: 170, item: "berry" },
-        { x: 900, y: 215, item: "ball" },
-        { x: 1240, y: 160, item: "ball" },
-        { x: 1580, y: 205, item: "berry" }
-      ],
-      enemies: [
-        { type: "rattata", x: 420, y: GROUND_Y - 30 },
-        { type: "zubat", x: 700, y: 230 },
-        { type: "rattata", x: 1050, y: GROUND_Y - 30 },
-        { type: "zubat", x: 1380, y: 200 },
-        { type: "rattata", x: 1780, y: GROUND_Y - 30 },
-        { type: "rattata", x: 2140, y: GROUND_Y - 30 }
-      ]
-    },
-    {
-      name: "1-2 Górski Szlak",
-      theme: "mountain",
-      length: 2650,
-      skyTop: "#131b3a", skyBot: "#2c3e6b",
-      ground: "#6c768a", dirt: "#3e4656",
-      plats: [
-        { x: 220, y: 320, w: 120, h: 20 },
-        { x: 430, y: 255, w: 120, h: 20 },
-        { x: 660, y: 205, w: 140, h: 20 },
-        { x: 960, y: 290, w: 150, h: 20 },
-        { x: 1280, y: 235, w: 130, h: 20 },
-        { x: 1600, y: 280, w: 160, h: 20 },
-        { x: 1960, y: 220, w: 150, h: 20 }
-      ],
-      blocks: [
-        { x: 265, y: 220, item: "ball" },
-        { x: 710, y: 120, item: "berry" },
-        { x: 1020, y: 195, item: "ball" },
-        { x: 1670, y: 185, item: "berry" }
-      ],
-      enemies: [
-        { type: "geodude", x: 380, y: GROUND_Y - 34 },
-        { type: "zubat", x: 580, y: 180 },
-        { type: "geodude", x: 900, y: GROUND_Y - 34 },
-        { type: "zubat", x: 1180, y: 170 },
-        { type: "geodude", x: 1480, y: GROUND_Y - 34 },
-        { type: "zubat", x: 1840, y: 190 },
-        { type: "geodude", x: 2200, y: GROUND_Y - 34 }
-      ]
-    },
-    {
-      name: "1-3 Mroczny Las",
-      theme: "forest",
-      length: 2750,
-      skyTop: "#1a1333", skyBot: "#2d5a43",
-      ground: "#2f6b36", dirt: "#4a3324",
-      plats: [
-        { x: 240, y: 315, w: 130, h: 20 },
-        { x: 500, y: 260, w: 130, h: 20 },
-        { x: 780, y: 210, w: 150, h: 20 },
-        { x: 1100, y: 300, w: 160, h: 20 },
-        { x: 1420, y: 240, w: 140, h: 20 },
-        { x: 1760, y: 290, w: 150, h: 20 },
-        { x: 2100, y: 225, w: 150, h: 20 }
-      ],
-      blocks: [
-        { x: 290, y: 220, item: "ball" },
-        { x: 840, y: 120, item: "berry" },
-        { x: 1160, y: 200, item: "ball" },
-        { x: 1820, y: 195, item: "berry" }
-      ],
-      enemies: [
-        { type: "gastly", x: 420, y: 230 },
-        { type: "rattata", x: 640, y: GROUND_Y - 30 },
-        { type: "gastly", x: 960, y: 200 },
-        { type: "gastly", x: 1320, y: 240 },
-        { type: "rattata", x: 1640, y: GROUND_Y - 30 },
-        { type: "gastly", x: 1980, y: 185 },
-        { type: "gastly", x: 2320, y: 220 }
-      ]
-    },
-    {
-      name: "1-4 Plaża Cerulean",
-      theme: "beach",
-      length: 2800,
-      skyTop: "#1da1f2", skyBot: "#aeefff",
-      ground: "#e8cf79", dirt: "#c4a353",
-      plats: [
-        { x: 240, y: 320, w: 140, h: 20 },
-        { x: 520, y: 255, w: 130, h: 20 },
-        { x: 820, y: 300, w: 160, h: 20 },
-        { x: 1140, y: 235, w: 140, h: 20 },
-        { x: 1480, y: 295, w: 170, h: 20 },
-        { x: 1840, y: 240, w: 140, h: 20 },
-        { x: 2180, y: 290, w: 140, h: 20 }
-      ],
-      blocks: [
-        { x: 290, y: 225, item: "ball" },
-        { x: 570, y: 160, item: "berry" },
-        { x: 1190, y: 145, item: "ball" },
-        { x: 1550, y: 200, item: "berry" },
-        { x: 1900, y: 145, item: "ball" }
-      ],
-      enemies: [
-        { type: "tentacool", x: 420, y: GROUND_Y - 34 },
-        { type: "zubat", x: 700, y: 200 },
-        { type: "tentacool", x: 1020, y: GROUND_Y - 34 },
-        { type: "tentacool", x: 1360, y: GROUND_Y - 34 },
-        { type: "tentacool", x: 1700, y: GROUND_Y - 34 },
-        { type: "zubat", x: 2040, y: 190 },
-        { type: "tentacool", x: 2360, y: GROUND_Y - 34 }
-      ]
-    },
-    {
-      name: "1-5 Wulkan Cinnabar",
-      theme: "volcano",
-      length: 2900,
-      skyTop: "#3b0a0a", skyBot: "#a82d14",
-      ground: "#3b3536", dirt: "#241d1e",
-      plats: [
-        { x: 220, y: 320, w: 130, h: 20 },
-        { x: 480, y: 260, w: 130, h: 20 },
-        { x: 760, y: 215, w: 150, h: 20 },
-        { x: 1080, y: 290, w: 150, h: 20 },
-        { x: 1400, y: 235, w: 140, h: 20 },
-        { x: 1740, y: 280, w: 160, h: 20 },
-        { x: 2120, y: 290, w: 160, h: 20 }
-      ],
-      blocks: [
-        { x: 270, y: 225, item: "berry" },
-        { x: 820, y: 125, item: "ball" },
-        { x: 1140, y: 195, item: "berry" },
-        { x: 1800, y: 185, item: "berry" }
-      ],
-      enemies: [
-        { type: "voltorb", x: 400, y: GROUND_Y - 32 },
-        { type: "gastly", x: 640, y: 200 },
-        { type: "voltorb", x: 960, y: GROUND_Y - 32 },
-        { type: "voltorb", x: 1300, y: GROUND_Y - 32 },
-        { type: "gastly", x: 1620, y: 190 },
-        { type: "voltorb", x: 1980, y: GROUND_Y - 32 },
-        { type: "meowth", x: 2480, y: GROUND_Y - 56 }
-      ]
-    }
-  ];
-
-  // --- STAN GRY ---
-  let state = "menu";
-  let currentLevelIdx = 0;
-  let score = 0;
-  let balls = 0;
-  let camX = 0;
-  let time = 0;
-
-  let player = {};
-  let plats = [];
-  let blocks = [];
-  let enemies = [];
-  let items = [];
-  let particles = [];
-
-  const keys = { left: false, right: false };
-
-  // Budowanie przycisków wyboru poziomów
-  LEVELS.forEach((lvl, i) => {
-    const b = document.createElement("button");
-    b.className = "lvl-btn" + (i === 0 ? " active" : "");
-    b.textContent = lvl.name;
-    b.addEventListener("click", () => {
-      currentLevelIdx = i;
-      document.querySelectorAll(".lvl-btn").forEach((el, idx) =>
-        el.classList.toggle("active", idx === i)
-      );
-    });
-    levelSelect.appendChild(b);
-  });
-
-  function spawnParticles(x, y, color, count = 8) {
-    for (let i = 0; i < count; i++) {
-      particles.push({
-        x, y,
-        vx: (Math.random() - 0.5) * 6,
-        vy: (Math.random() - 0.7) * 5,
-        life: 18 + Math.random() * 14,
-        color,
-        size: 3 + Math.random() * 4
-      });
-    }
-  }
-
-  function loadLevel(idx, keepScore = false) {
-    currentLevelIdx = idx;
-    const lvl = LEVELS[idx];
-    if (!keepScore) { score = 0; balls = 0; }
-    camX = 0;
-    items = [];
-    particles = [];
-
-    player = {
-      x: 80, y: GROUND_Y - 40,
-      w: 36, h: 40,
-      vx: 0, vy: 0,
-      facing: 1,
-      hp: 3,
-      jumpsLeft: 2,
-      invuln: 0,
-      superTimer: 0
-    };
-
-    plats = lvl.plats.map(p => ({ ...p }));
-    blocks = lvl.blocks.map(b => ({ x: b.x, y: b.y, w: 36, h: 36, item: b.item, used: false }));
-    enemies = lvl.enemies.map(e => {
-      if (e.type === "meowth") {
-        return { ...e, w: 50, h: 56, vx: -2.0, vy: 0, hp: 2, maxHp: 2, baseY: e.y, dead: false };
-      }
-      if (e.type === "voltorb") {
-        return { ...e, w: 32, h: 32, vx: -3.2, vy: 0, hp: 1, baseY: e.y, dead: false };
-      }
-      if (e.type === "tentacool") {
-        return { ...e, w: 32, h: 34, vx: -1.7, vy: 0, hp: 1, baseY: e.y, dead: false, hop: Math.random() * 60 };
-      }
-      if (e.type === "zubat" || e.type === "gastly") {
-        return { ...e, w: 36, h: 32, vx: e.type === "gastly" ? -1.4 : -2.1, vy: 0, hp: 1, baseY: e.y, dead: false };
-      }
-      if (e.type === "geodude") {
-        return { ...e, w: 36, h: 34, vx: -1.6, vy: 0, hp: 1, baseY: e.y, dead: false };
-      }
-      return { ...e, w: 34, h: 30, vx: -1.8, vy: 0, hp: 1, baseY: e.y, dead: false };
-    });
-
-    hudLevel.textContent = lvl.name;
-    updateHUD();
-  }
-
-  function updateHUD() {
-    hudHp.textContent = "❤️".repeat(Math.max(0, player.hp)) || "💔";
-    hudScore.textContent = "PKT: " + score;
-    hudBalls.textContent = "⚪ " + balls;
-  }
-
-  function doJump() {
-    if (state !== "playing") return;
-    if (player.jumpsLeft <= 0) return;
-
-    const isDouble = player.jumpsLeft === 1;
-    const boost = player.superTimer > 0 ? 1.5 : 0;
-
-    if (!isDouble) {
-      player.vy = -(12.5 + boost);
-      SFX.jump();
-    } else {
-      player.vy = -(15.4 + boost);
-      SFX.doubleJump();
-      spawnParticles(player.x + player.w / 2, player.y + player.h, "#f7d02c", 10);
-      spawnParticles(player.x + player.w / 2, player.y + player.h, "#ffffff", 6);
-    }
-    player.jumpsLeft--;
-  }
-
-  function startGame(idx = currentLevelIdx, keepScore = false) {
-    initAudio();
-    loadLevel(idx, keepScore);
-    state = "playing";
-    overlay.style.display = "none";
-    startBGM(idx);
-  }
-
-  function showOverlay(title, desc, btnText) {
-    stopBGM();
-    ovTitle.textContent = title;
-    ovDesc.innerHTML = desc;
-    startBtn.textContent = btnText;
-    overlay.style.display = "flex";
-  }
-
-  startBtn.addEventListener("click", () => {
-    if (state === "winLevel" && currentLevelIdx + 1 < LEVELS.length) {
-      startGame(currentLevelIdx + 1, true);
-    } else {
-      startGame(currentLevelIdx, false);
-    }
-  });
-
-  // --- STEROWANIE ---
-  window.addEventListener("keydown", (e) => {
-    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
-      e.preventDefault();
-    }
-    if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = true;
-    if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = true;
-    if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
-      if (state !== "playing") {
-        if (!e.repeat) startBtn.click();
-      } else if (!e.repeat) {
-        doJump();
-      }
-    }
-    if (e.code === "Enter" && state !== "playing" && !e.repeat) {
-      startBtn.click();
-    }
-  });
-
-  window.addEventListener("keyup", (e) => {
-    if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = false;
-    if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = false;
-  });
-
-  const bindTouch = (id, onDown, onUp) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.addEventListener("touchstart", (e) => { e.preventDefault(); initAudio(); onDown(); }, { passive: false });
-    el.addEventListener("touchend", (e) => { e.preventDefault(); if (onUp) onUp(); }, { passive: false });
-    el.addEventListener("mousedown", () => { initAudio(); onDown(); });
-    el.addEventListener("mouseup", () => { if (onUp) onUp(); });
-  };
-  bindTouch("btn-left", () => keys.left = true, () => keys.left = false);
-  bindTouch("btn-right", () => keys.right = true, () => keys.right = false);
-  bindTouch("btn-jump", () => doJump());
-
-  // --- KOLIZJE ---
-  function rectsOverlap(a, b) {
-    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-  }
-
-  function update() {
-    if (state !== "playing") return;
-    time++;
-    const lvl = LEVELS[currentLevelIdx];
-
-    if (player.invuln > 0) player.invuln--;
-    if (player.superTimer > 0) player.superTimer--;
-
-    const speed = player.superTimer > 0 ? 5.9 : 4.8;
-    if (keys.left) {
-      player.vx = Math.max(player.vx - 0.85, -speed);
-      player.facing = -1;
-    } else if (keys.right) {
-      player.vx = Math.min(player.vx + 0.85, speed);
-      player.facing = 1;
-    } else {
-      player.vx *= 0.8;
-      if (Math.abs(player.vx) < 0.1) player.vx = 0;
-    }
-
-    player.x += player.vx;
-    if (player.x < 0) player.x = 0;
-    if (player.x + player.w > lvl.length) player.x = lvl.length - player.w;
-
-    const prevY = player.y;
-    player.vy += 0.65;
-    if (player.vy > 15) player.vy = 15;
-    player.y += player.vy;
-
-    // Ziemia
-    if (player.y + player.h >= GROUND_Y) {
-      player.y = GROUND_Y - player.h;
-      player.vy = 0;
-      player.jumpsLeft = 2;
-    }
-
-    // Platformy
-    for (const p of plats) {
-      if (
-        player.vy >= 0 &&
-        prevY + player.h <= p.y + 8 &&
-        player.x + player.w > p.x &&
-        player.x < p.x + p.w &&
-        player.y + player.h >= p.y
-      ) {
-        player.y = p.y - player.h;
-        player.vy = 0;
-        player.jumpsLeft = 2;
-      }
-    }
-
-    // Bloki [?]
-    for (const b of blocks) {
-      if (!rectsOverlap(player, b)) continue;
-      if (player.vy < 0 && prevY >= b.y + b.h - 10) {
-        player.y = b.y + b.h;
-        player.vy = 1.5;
-        if (!b.used) {
-          b.used = true;
-          if (b.item === "ball") {
-            items.push({ x: b.x + 8, y: b.y - 24, w: 20, h: 20, vy: -4, type: "ball" });
-            SFX.coin();
-          } else {
-            items.push({ x: b.x + 6, y: b.y - 26, w: 24, h: 24, vy: -4.5, type: "berry" });
-            SFX.berry();
-          }
-          spawnParticles(b.x + 18, b.y, "#f7d02c", 6);
+        function resizeCanvas() {
+            if (canvas.width !== GAME_W || canvas.height !== GAME_H) {
+                canvas.width = GAME_W;
+                canvas.height = GAME_H;
+            }
         }
-      } else if (player.vy >= 0 && prevY + player.h <= b.y + 10) {
-        player.y = b.y - player.h;
-        player.vy = 0;
-        player.jumpsLeft = 2;
-      }
-    }
+        window.addEventListener('resize', resizeCanvas, { passive: true });
+        window.addEventListener('orientationchange', () => {
+            setTimeout(resizeCanvas, 120);
+        }, { passive: true });
+        resizeCanvas();
 
-    // Przedmioty
-    for (let i = items.length - 1; i >= 0; i--) {
-      const it = items[i];
-      it.vy += 0.35;
-      it.y += it.vy;
-      if (it.y + it.h > GROUND_Y) {
-        it.y = GROUND_Y - it.h;
-        it.vy = 0;
-      }
-      if (rectsOverlap(player, it)) {
-        if (it.type === "ball") {
-          balls++;
-          score += 100;
-          SFX.coin();
-        } else {
-          player.hp = Math.min(3, player.hp + 1);
-          player.superTimer = 360;
-          score += 250;
-          SFX.berry();
-          spawnParticles(player.x + 18, player.y + 20, "#ff66aa", 12);
+        // ==================== AUDIO & SEKWENCER MUZYKI ====================
+        let audioCtx = null;
+        let isMuted = false;
+        let musicTimer = null;
+        let musicStep = 0;
+
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) audioCtx = new AudioContext();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+            } catch (e) {
+                audioCtx = null;
+            }
         }
-        items.splice(i, 1);
-        updateHUD();
-      }
-    }
 
-    // Przeciwnicy
-    for (const e of enemies) {
-      if (e.dead) continue;
-      e.x += e.vx;
-      if (e.x < 120 || e.x + e.w > lvl.length - 140) e.vx *= -1;
+        function playTone(freq, type, duration, endFreq = null, vol = 0.12) {
+            if (isMuted || !audioCtx || !freq) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                if (endFreq) {
+                    osc.frequency.exponentialRampToValueAtTime(endFreq, audioCtx.currentTime + duration);
+                }
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
 
-      if (e.type === "zubat" || e.type === "gastly") {
-        e.y = e.baseY + Math.sin(time * 0.06 + e.x * 0.01) * 28;
-      } else if (e.type === "tentacool") {
-        e.hop = (e.hop || 0) + 1;
-        if (e.hop % 90 === 0 && e.y >= GROUND_Y - e.h - 2) e.vy = -8.5;
-        e.vy += 0.45;
-        e.y += e.vy;
-        if (e.y + e.h > GROUND_Y) { e.y = GROUND_Y - e.h; e.vy = 0; }
-      }
+        const SFX = {
+            jump: () => playTone(260, 'square', 0.15, 620, 0.08),
+            doubleJump: () => {
+                playTone(420, 'square', 0.1, 880, 0.09);
+                setTimeout(() => playTone(660, 'triangle', 0.13, 1180, 0.08), 55);
+            },
+            coin: () => {
+                playTone(988, 'square', 0.08, null, 0.08);
+                setTimeout(() => playTone(1319, 'square', 0.16, null, 0.08), 70);
+            },
+            stomp: () => playTone(190, 'sawtooth', 0.12, 75, 0.12),
+            bossHit: () => {
+                playTone(220, 'sawtooth', 0.1, 90, 0.15);
+                setTimeout(() => playTone(160, 'square', 0.15, 60, 0.14), 80);
+            },
+            bump: () => playTone(120, 'square', 0.08, 60, 0.1),
+            powerup: () => {
+                [523, 659, 784, 1046].forEach((n, i) => setTimeout(() => playTone(n, 'square', 0.1, null, 0.09), i * 65));
+            },
+            hurt: () => playTone(220, 'sawtooth', 0.25, 70, 0.14),
+            win: () => {
+                [523, 659, 784, 659, 784, 1046].forEach((n, i) => setTimeout(() => playTone(n, 'square', 0.14, null, 0.1), i * 110));
+            },
+            gameover: () => {
+                [392, 349, 330, 261].forEach((n, i) => setTimeout(() => playTone(n, 'sawtooth', 0.24, null, 0.1), i * 180));
+            }
+        };
 
-      if (rectsOverlap(player, e)) {
-        const stomp = player.vy > 0 && prevY + player.h <= e.y + e.h * 0.65;
-        if (stomp) {
-          e.hp--;
-          player.vy = -10.5;
-          player.jumpsLeft = 2;
-          SFX.stomp();
-          spawnParticles(e.x + e.w / 2, e.y + e.h / 2, "#fff", 8);
-          if (e.hp <= 0) {
-            e.dead = true;
-            score += e.type === "meowth" ? 1000 : 150;
+        // Unikalne melodie chiptune dla 5 poziomów
+        const LEVEL_MUSIC = {
+            meadow: { // Wesoła melodia Łąki Kanto
+                tempo: 200,
+                lead: [523, 0, 659, 784, 659, 0, 523, 392, 440, 0, 523, 659, 587, 0, 392, 0],
+                bass: [131, 0, 196, 0, 131, 0, 196, 0, 175, 0, 196, 0, 147, 0, 196, 0],
+                wave: 'square'
+            },
+            mountain: { // Dynamiczna nocna melodia Górskiego Szlaku
+                tempo: 175,
+                lead: [330, 392, 494, 0, 440, 392, 330, 0, 294, 349, 440, 0, 392, 330, 294, 0],
+                bass: [165, 165, 123, 0, 147, 147, 110, 0, 147, 147, 110, 0, 131, 123, 110, 0],
+                wave: 'triangle'
+            },
+            forest: { // Tajemnicza melodia Mrocznego Lasu
+                tempo: 230,
+                lead: [262, 0, 311, 392, 349, 0, 311, 294, 247, 0, 294, 349, 311, 0, 262, 0],
+                bass: [131, 0, 131, 0, 117, 0, 117, 0, 123, 0, 123, 0, 98, 0, 98, 0],
+                wave: 'triangle'
+            },
+            beach: { // Wakacyjna skoczna melodia Plaży Cerulean
+                tempo: 165,
+                lead: [659, 0, 659, 784, 880, 0, 784, 659, 587, 0, 659, 784, 659, 0, 523, 0],
+                bass: [262, 0, 196, 0, 220, 0, 196, 0, 175, 0, 196, 0, 262, 0, 196, 0],
+                wave: 'square'
+            },
+            volcano: { // Szybka dramatyczna melodia Wulkanu Cinnabar
+                tempo: 135,
+                lead: [220, 233, 220, 0, 330, 294, 262, 233, 220, 0, 440, 392, 349, 330, 294, 233],
+                bass: [110, 110, 110, 0, 110, 110, 110, 0, 117, 117, 117, 0, 110, 98, 87, 0],
+                wave: 'sawtooth'
+            }
+        };
+
+        function stopMusic() {
+            if (musicTimer) {
+                clearInterval(musicTimer);
+                musicTimer = null;
+            }
+        }
+
+        function startMusic(theme) {
+            stopMusic();
+            const track = LEVEL_MUSIC[theme] || LEVEL_MUSIC.meadow;
+            musicStep = 0;
+            musicTimer = setInterval(() => {
+                if (isMuted || gameState !== 'playing' || !audioCtx) return;
+                const l = track.lead[musicStep % track.lead.length];
+                const b = track.bass[musicStep % track.bass.length];
+                if (l > 0) playTone(l, track.wave, (track.tempo / 1000) * 0.85, null, 0.032);
+                if (b > 0) playTone(b, 'triangle', (track.tempo / 1000) * 0.9, null, 0.045);
+                musicStep++;
+            }, track.tempo);
+        }
+
+        muteBtn.addEventListener('click', () => {
+            isMuted = !isMuted;
+            muteBtn.textContent = isMuted ? '🔇' : '🔊';
+        });
+
+        // ==================== STEROWANIE ====================
+        const keys = { left: false, right: false, jump: false, jumpPressed: false };
+
+        window.addEventListener('keydown', (e) => {
+            if ((e.code === 'Enter' || e.code === 'Space') && gameState === 'start') {
+                e.preventDefault();
+                startGame();
+                return;
+            }
+            if (['ArrowLeft', 'KeyA'].includes(e.code)) keys.left = true;
+            if (['ArrowRight', 'KeyD'].includes(e.code)) keys.right = true;
+            if (['ArrowUp', 'KeyW', 'Space'].includes(e.code)) {
+                e.preventDefault();
+                if (!e.repeat && !keys.jump) keys.jumpPressed = true;
+                keys.jump = true;
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (['ArrowLeft', 'KeyA'].includes(e.code)) keys.left = false;
+            if (['ArrowRight', 'KeyD'].includes(e.code)) keys.right = false;
+            if (['ArrowUp', 'KeyW', 'Space'].includes(e.code)) keys.jump = false;
+        });
+
+        const bindTouch = (id, keyName) => {
+            const el = document.getElementById(id);
+            el.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                initAudio();
+                if (keyName === 'jump' && !keys.jump) keys.jumpPressed = true;
+                keys[keyName] = true;
+            }, { passive: false });
+            el.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                keys[keyName] = false;
+            }, { passive: false });
+            el.addEventListener('touchcancel', () => { keys[keyName] = false; });
+        };
+        bindTouch('btnLeft', 'left');
+        bindTouch('btnRight', 'right');
+        bindTouch('btnJump', 'jump');
+
+        // Wybór poziomu na ekranie startowym
+        let selectedStartLevel = 0;
+        levelSelect.querySelectorAll('button').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                levelSelect.querySelectorAll('button').forEach((b) => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedStartLevel = Number(btn.dataset.level) || 0;
+            });
+        });
+
+        // ==================== STAN GRY ====================
+        let gameState = 'start';
+        let currentLevelIndex = 0;
+        let score = 0;
+        let pokeballsCount = 0;
+        let lives = 3;
+        const maxLives = 3;
+
+        let cameraX = 0;
+        let particles = [];
+        let floatingTexts = [];
+        let items = [];
+        let animationFrame = 0;
+
+        const player = {
+            x: 80, y: 300, w: 36, h: 40,
+            vx: 0, vy: 0, facing: 1,
+            onGround: false, jumpsLeft: 2,
+            invulnTimer: 0, powerTimer: 0, animTimer: 0
+        };
+
+        const GRAVITY = 0.62;
+        const FRICTION = 0.82;
+        const TILE = 48;
+        const TOTAL_LEVELS = 5;
+
+        // ==================== 5 POZIOMÓW ====================
+        function createLevelData(index) {
+            const gY = GAME_H - 96;
+            if (index === 0) {
+                return {
+                    id: '1-1', name: 'Łąka Kanto', theme: 'meadow', width: 3400, groundY: gY,
+                    pits: [[900, 1040], [1680, 1840], [2420, 2560]],
+                    platforms: [
+                        { x: 420, y: 310, w: 144, h: 28 }, { x: 1120, y: 290, w: 192, h: 28 },
+                        { x: 1920, y: 300, w: 144, h: 28 }, { x: 2150, y: 220, w: 144, h: 28 },
+                        { x: 2680, y: 310, w: 192, h: 28 }
+                    ],
+                    pipes: [
+                        { x: 640, y: gY - 64, w: 60, h: 64 }, { x: 1420, y: gY - 96, w: 60, h: 96 },
+                        { x: 2300, y: gY - 80, w: 60, h: 80 }
+                    ],
+                    blocks: [
+                        { x: 300, y: 310, type: 'ball', hit: false, bump: 0 },
+                        { x: 468, y: 200, type: 'berry', hit: false, bump: 0 },
+                        { x: 1168, y: 170, type: 'ball', hit: false, bump: 0 },
+                        { x: 1216, y: 170, type: 'ball', hit: false, bump: 0 },
+                        { x: 1968, y: 180, type: 'berry', hit: false, bump: 0 },
+                        { x: 2740, y: 190, type: 'ball', hit: false, bump: 0 }
+                    ],
+                    coins: [
+                        { x: 220, y: 390 }, { x: 260, y: 390 }, { x: 450, y: 270 }, { x: 495, y: 270 },
+                        { x: 950, y: 330 }, { x: 995, y: 330 }, { x: 1150, y: 250 }, { x: 1200, y: 250 },
+                        { x: 1740, y: 310 }, { x: 1790, y: 310 }, { x: 2180, y: 180 }, { x: 2225, y: 180 },
+                        { x: 2470, y: 310 }, { x: 2720, y: 270 }, { x: 2770, y: 270 }
+                    ],
+                    enemies: [
+                        { x: 520, y: gY - 34, baseY: gY - 34, type: 'rattata', dir: -1, minX: 350, maxX: 610, alive: true, squash: 0, hp: 1 },
+                        { x: 1220, y: 210, baseY: 210, type: 'zubat', dir: 1, minX: 1060, maxX: 1380, alive: true, squash: 0, hp: 1 },
+                        { x: 1580, y: gY - 34, baseY: gY - 34, type: 'rattata', dir: -1, minX: 1490, maxX: 1650, alive: true, squash: 0, hp: 1 },
+                        { x: 2020, y: 210, baseY: 210, type: 'zubat', dir: -1, minX: 1860, maxX: 2260, alive: true, squash: 0, hp: 1 },
+                        { x: 2660, y: gY - 34, baseY: gY - 34, type: 'rattata', dir: 1, minX: 2580, maxX: 2920, alive: true, squash: 0, hp: 1 }
+                    ],
+                    goalX: 3120
+                };
+            }
+            if (index === 1) {
+                return {
+                    id: '1-2', name: 'Górski Szlak', theme: 'mountain', width: 3700, groundY: gY,
+                    pits: [[620, 780], [1220, 1400], [1880, 2060], [2580, 2760]],
+                    platforms: [
+                        { x: 320, y: 330, w: 144, h: 28 }, { x: 650, y: 290, w: 110, h: 28 },
+                        { x: 920, y: 250, w: 144, h: 28 }, { x: 1260, y: 280, w: 110, h: 28 },
+                        { x: 1540, y: 310, w: 192, h: 28 }, { x: 1920, y: 250, w: 110, h: 28 },
+                        { x: 2200, y: 310, w: 144, h: 28 }, { x: 2620, y: 270, w: 110, h: 28 },
+                        { x: 2860, y: 230, w: 144, h: 28 }
+                    ],
+                    pipes: [
+                        { x: 500, y: gY - 80, w: 60, h: 80 }, { x: 1080, y: gY - 96, w: 60, h: 96 },
+                        { x: 2420, y: gY - 96, w: 60, h: 96 }
+                    ],
+                    blocks: [
+                        { x: 368, y: 210, type: 'ball', hit: false, bump: 0 },
+                        { x: 968, y: 140, type: 'berry', hit: false, bump: 0 },
+                        { x: 1590, y: 190, type: 'ball', hit: false, bump: 0 },
+                        { x: 1638, y: 190, type: 'berry', hit: false, bump: 0 },
+                        { x: 2248, y: 190, type: 'ball', hit: false, bump: 0 },
+                        { x: 2910, y: 120, type: 'berry', hit: false, bump: 0 }
+                    ],
+                    coins: [
+                        { x: 350, y: 290 }, { x: 400, y: 290 }, { x: 685, y: 250 }, { x: 950, y: 210 },
+                        { x: 1295, y: 240 }, { x: 1570, y: 270 }, { x: 1620, y: 270 }, { x: 1955, y: 210 },
+                        { x: 2655, y: 230 }, { x: 2890, y: 190 }, { x: 2940, y: 190 }
+                    ],
+                    enemies: [
+                        { x: 380, y: gY - 36, baseY: gY - 36, type: 'geodude', dir: -1, minX: 220, maxX: 480, alive: true, squash: 0, hp: 1 },
+                        { x: 950, y: 210, baseY: 210, type: 'zubat', dir: 1, minX: 790, maxX: 1060, alive: true, squash: 0, hp: 1 },
+                        { x: 1550, y: gY - 36, baseY: gY - 36, type: 'geodude', dir: -1, minX: 1420, maxX: 1850, alive: true, squash: 0, hp: 1 },
+                        { x: 2020, y: 190, baseY: 190, type: 'zubat', dir: -1, minX: 1860, maxX: 2160, alive: true, squash: 0, hp: 1 },
+                        { x: 2200, y: gY - 36, baseY: gY - 36, type: 'geodude', dir: -1, minX: 2090, maxX: 2390, alive: true, squash: 0, hp: 1 },
+                        { x: 2950, y: gY - 36, baseY: gY - 36, type: 'geodude', dir: 1, minX: 2790, maxX: 3150, alive: true, squash: 0, hp: 1 }
+                    ],
+                    goalX: 3380
+                };
+            }
+            if (index === 2) {
+                return {
+                    id: '1-3', name: 'Mroczny Las', theme: 'forest', width: 3700, groundY: gY,
+                    pits: [[740, 890], [1480, 1660], [2280, 2440], [2880, 3040]],
+                    platforms: [
+                        { x: 340, y: 310, w: 144, h: 28 }, { x: 980, y: 280, w: 192, h: 28 },
+                        { x: 1260, y: 210, w: 144, h: 28 }, { x: 1740, y: 290, w: 144, h: 28 },
+                        { x: 2000, y: 220, w: 144, h: 28 }, { x: 2520, y: 300, w: 192, h: 28 }
+                    ],
+                    pipes: [
+                        { x: 560, y: gY - 72, w: 60, h: 72 }, { x: 1900, y: gY - 88, w: 60, h: 88 }
+                    ],
+                    blocks: [
+                        { x: 388, y: 190, type: 'ball', hit: false, bump: 0 },
+                        { x: 1020, y: 160, type: 'berry', hit: false, bump: 0 },
+                        { x: 1308, y: 100, type: 'ball', hit: false, bump: 0 },
+                        { x: 1788, y: 170, type: 'ball', hit: false, bump: 0 },
+                        { x: 2560, y: 180, type: 'berry', hit: false, bump: 0 }
+                    ],
+                    coins: [
+                        { x: 370, y: 270 }, { x: 420, y: 270 }, { x: 790, y: 310 }, { x: 840, y: 310 },
+                        { x: 1010, y: 240 }, { x: 1060, y: 240 }, { x: 1290, y: 170 }, { x: 1540, y: 300 },
+                        { x: 1770, y: 250 }, { x: 2030, y: 180 }, { x: 2330, y: 300 }, { x: 2560, y: 260 }
+                    ],
+                    enemies: [
+                        { x: 420, y: gY - 34, baseY: gY - 34, type: 'rattata', dir: -1, minX: 250, maxX: 540, alive: true, squash: 0, hp: 1 },
+                        { x: 960, y: 220, baseY: 220, type: 'gastly', dir: 1, minX: 900, maxX: 1220, alive: true, squash: 0, hp: 1 },
+                        { x: 1360, y: 260, baseY: 260, type: 'gastly', dir: -1, minX: 1180, maxX: 1460, alive: true, squash: 0, hp: 1 },
+                        { x: 1760, y: gY - 34, baseY: gY - 34, type: 'rattata', dir: 1, minX: 1680, maxX: 1880, alive: true, squash: 0, hp: 1 },
+                        { x: 2120, y: 190, baseY: 190, type: 'gastly', dir: -1, minX: 1980, maxX: 2260, alive: true, squash: 0, hp: 1 },
+                        { x: 2620, y: gY - 34, baseY: gY - 34, type: 'rattata', dir: -1, minX: 2460, maxX: 2840, alive: true, squash: 0, hp: 1 },
+                        { x: 3120, y: 250, baseY: 250, type: 'gastly', dir: 1, minX: 3060, maxX: 3320, alive: true, squash: 0, hp: 1 }
+                    ],
+                    goalX: 3400
+                };
+            }
+            if (index === 3) {
+                return {
+                    id: '1-4', name: 'Plaża Cerulean', theme: 'beach', width: 3800, groundY: gY,
+                    pits: [[680, 840], [1340, 1520], [2020, 2220], [2720, 2900]],
+                    platforms: [
+                        { x: 360, y: 320, w: 160, h: 28 }, { x: 700, y: 280, w: 120, h: 28 },
+                        { x: 1020, y: 270, w: 160, h: 28 }, { x: 1380, y: 280, w: 120, h: 28 },
+                        { x: 1680, y: 300, w: 192, h: 28 }, { x: 2060, y: 260, w: 120, h: 28 },
+                        { x: 2380, y: 290, w: 192, h: 28 }, { x: 2760, y: 260, w: 120, h: 28 }
+                    ],
+                    pipes: [
+                        { x: 560, y: gY - 64, w: 60, h: 64 }, { x: 1220, y: gY - 88, w: 60, h: 88 },
+                        { x: 2600, y: gY - 76, w: 60, h: 76 }
+                    ],
+                    blocks: [
+                        { x: 410, y: 200, type: 'ball', hit: false, bump: 0 },
+                        { x: 1070, y: 150, type: 'berry', hit: false, bump: 0 },
+                        { x: 1730, y: 180, type: 'ball', hit: false, bump: 0 },
+                        { x: 2430, y: 170, type: 'berry', hit: false, bump: 0 },
+                        { x: 3080, y: 260, type: 'ball', hit: false, bump: 0 }
+                    ],
+                    coins: [
+                        { x: 390, y: 280 }, { x: 440, y: 280 }, { x: 740, y: 240 }, { x: 1050, y: 230 },
+                        { x: 1100, y: 230 }, { x: 1420, y: 240 }, { x: 1720, y: 260 }, { x: 1770, y: 260 },
+                        { x: 2100, y: 220 }, { x: 2420, y: 250 }, { x: 2470, y: 250 }, { x: 2800, y: 220 }
+                    ],
+                    enemies: [
+                        { x: 420, y: gY - 38, baseY: gY - 38, type: 'tentacool', dir: -1, minX: 250, maxX: 540, alive: true, squash: 0, hp: 1 },
+                        { x: 980, y: 190, baseY: 190, type: 'zubat', dir: 1, minX: 860, maxX: 1180, alive: true, squash: 0, hp: 1 },
+                        { x: 1620, y: gY - 38, baseY: gY - 38, type: 'tentacool', dir: 1, minX: 1540, maxX: 1980, alive: true, squash: 0, hp: 1 },
+                        { x: 2180, y: 190, baseY: 190, type: 'zubat', dir: -1, minX: 2040, maxX: 2340, alive: true, squash: 0, hp: 1 },
+                        { x: 2400, y: gY - 38, baseY: gY - 38, type: 'tentacool', dir: -1, minX: 2240, maxX: 2580, alive: true, squash: 0, hp: 1 },
+                        { x: 3060, y: gY - 38, baseY: gY - 38, type: 'tentacool', dir: 1, minX: 2920, maxX: 3320, alive: true, squash: 0, hp: 1 }
+                    ],
+                    goalX: 3480
+                };
+            }
+            // POZIOM 1-5: Wulkan Cinnabar (Finałowy boss Meowth!)
+            return {
+                id: '1-5', name: 'Wulkan Cinnabar', theme: 'volcano', width: 3900, groundY: gY,
+                pits: [[620, 780], [1260, 1440], [1940, 2120], [2620, 2800]],
+                platforms: [
+                    { x: 340, y: 310, w: 144, h: 28 }, { x: 660, y: 280, w: 110, h: 28 },
+                    { x: 960, y: 250, w: 160, h: 28 }, { x: 1300, y: 270, w: 110, h: 28 },
+                    { x: 1580, y: 300, w: 192, h: 28 }, { x: 1980, y: 250, w: 110, h: 28 },
+                    { x: 2260, y: 290, w: 192, h: 28 }, { x: 2660, y: 260, w: 110, h: 28 }
+                ],
+                pipes: [
+                    { x: 500, y: gY - 76, w: 60, h: 76 }, { x: 1140, y: gY - 96, w: 60, h: 96 },
+                    { x: 2480, y: gY - 88, w: 60, h: 88 }
+                ],
+                blocks: [
+                    { x: 388, y: 190, type: 'ball', hit: false, bump: 0 },
+                    { x: 1010, y: 140, type: 'berry', hit: false, bump: 0 },
+                    { x: 1640, y: 180, type: 'berry', hit: false, bump: 0 },
+                    { x: 2320, y: 170, type: 'ball', hit: false, bump: 0 },
+                    { x: 2880, y: 270, type: 'berry', hit: false, bump: 0 }
+                ],
+                coins: [
+                    { x: 370, y: 270 }, { x: 420, y: 270 }, { x: 695, y: 240 }, { x: 990, y: 210 },
+                    { x: 1040, y: 210 }, { x: 1335, y: 230 }, { x: 1620, y: 260 }, { x: 1670, y: 260 },
+                    { x: 2015, y: 210 }, { x: 2300, y: 250 }, { x: 2350, y: 250 }, { x: 2695, y: 220 }
+                ],
+                enemies: [
+                    { x: 400, y: gY - 34, baseY: gY - 34, type: 'voltorb', dir: -1, minX: 220, maxX: 480, alive: true, squash: 0, hp: 1 },
+                    { x: 960, y: gY - 34, baseY: gY - 34, type: 'voltorb', dir: 1, minX: 800, maxX: 1120, alive: true, squash: 0, hp: 1 },
+                    { x: 1600, y: gY - 34, baseY: gY - 34, type: 'voltorb', dir: -1, minX: 1460, maxX: 1910, alive: true, squash: 0, hp: 1 },
+                    { x: 2280, y: gY - 34, baseY: gY - 34, type: 'voltorb', dir: 1, minX: 2140, maxX: 2460, alive: true, squash: 0, hp: 1 },
+                    // Finałowy Boss: Meowth (wymaga 2 skoków na głowę!)
+                    { x: 3250, y: gY - 52, baseY: gY - 52, type: 'meowth', dir: -1, minX: 2920, maxX: 3440, alive: true, squash: 0, hp: 2, hurtTimer: 0 }
+                ],
+                goalX: 3560
+            };
+        }
+
+        let level = createLevelData(0);
+
+        // ==================== POMOCNICZE ====================
+        function isOverPit(x, w) {
+            for (const [start, end] of level.pits) {
+                if (x + w * 0.6 > start && x + w * 0.4 < end) return true;
+            }
+            return false;
+        }
+
+        function addParticles(x, y, color, count = 8) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x, y,
+                    vx: (Math.random() - 0.5) * 7,
+                    vy: (Math.random() - 0.8) * 7,
+                    size: Math.random() * 5 + 3,
+                    color,
+                    life: 24 + Math.random() * 14
+                });
+            }
+        }
+
+        function addFloatingText(x, y, text, color = '#fff') {
+            floatingTexts.push({ x, y, text, color, life: 45 });
+        }
+
+        function updateHUD() {
+            hudLevel.textContent = level.id;
+            hudBalls.textContent = pokeballsCount;
+            hudScore.textContent = String(score).padStart(5, '0');
+            hudHearts.innerHTML = '';
+            for (let i = 0; i < maxLives; i++) {
+                const heart = document.createElement('span');
+                heart.className = 'text-base md:text-lg';
+                heart.textContent = i < lives ? '❤️' : '🖤';
+                hudHearts.appendChild(heart);
+            }
+            hudPower.classList.toggle('hidden', player.powerTimer <= 0);
+        }
+
+        function startGame() {
+            initAudio();
+            score = 0;
+            pokeballsCount = 0;
+            lives = maxLives;
+            loadLevel(selectedStartLevel);
+            startScreen.classList.add('hidden');
+            overlayScreen.classList.add('hidden');
+            hud.classList.remove('hidden');
+            touchControls.classList.remove('hidden');
+            gameState = 'playing';
+            startMusic(level.theme);
             updateHUD();
-          }
-        } else if (player.invuln <= 0) {
-          player.hp--;
-          player.invuln = 80;
-          player.vy = -7;
-          SFX.hurt();
-          spawnParticles(player.x + 18, player.y + 20, "#ff4444", 10);
-          updateHUD();
-          if (player.hp <= 0) {
-            state = "gameover";
-            showOverlay("KONIEC GRY", `Zdobyte punkty: <b>${score}</b> • Poké Balle: <b>${balls}</b>`, "SPRÓBUJ PONOWNIE");
-            return;
-          }
         }
-      }
-    }
 
-    // Cząsteczki
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      p.vy += 0.2;
-      p.life--;
-      if (p.life <= 0) particles.splice(i, 1);
-    }
+        function loadLevel(idx) {
+            currentLevelIndex = idx;
+            level = createLevelData(idx);
+            player.x = 80;
+            player.y = level.groundY - player.h - 20;
+            player.vx = 0;
+            player.vy = 0;
+            player.facing = 1;
+            player.jumpsLeft = 2;
+            player.invulnTimer = 0;
+            player.powerTimer = 0;
+            cameraX = 0;
+            items = [];
+            particles = [];
+            floatingTexts = [];
+            updateHUD();
+        }
 
-    // Kamera
-    camX = Math.max(0, Math.min(lvl.length - W, player.x - W * 0.35));
+        function showOverlay(title, subtitle, btnText, titleColor, callback) {
+            stopMusic();
+            overlayTitle.textContent = title;
+            overlayTitle.style.color = titleColor;
+            overlaySubtitle.textContent = subtitle;
+            overlayStats.textContent = `PUNKTY: ${score}  |  POKÉ BALLE: ${pokeballsCount}`;
+            overlayBtn.textContent = btnText;
+            overlayBtn.onclick = () => {
+                initAudio();
+                overlayScreen.classList.add('hidden');
+                callback();
+            };
+            overlayScreen.classList.remove('hidden');
+        }
 
-    // Meta (flaga Poké Ball)
-    if (player.x + player.w >= lvl.length - 95) {
-      SFX.win();
-      score += 500;
-      updateHUD();
-      if (currentLevelIdx + 1 < LEVELS.length) {
-        state = "winLevel";
-        showOverlay(
-          "POZIOM UKOŃCZONY!",
-          `Ukończyłeś <b>${lvl.name}</b>!<br/>Punkty: <b>${score}</b> • Następny etap: <b>${LEVELS[currentLevelIdx + 1].name}</b>`,
-          "NASTĘPNY POZIOM"
-        );
-      } else {
-        state = "winAll";
-        showOverlay(
-          "MISTRZ KANTO! 🏆",
-          `Gratulacje! Przeszedłeś wszystkie 5 poziomów i pokonałeś Meowtha!<br/>Wynik końcowy: <b>${score} pkt</b> • Poké Balle: <b>${balls}</b>`,
-          "ZAGRAJ OD NOWA"
-        );
-      }
-    }
-  }
+        function damagePlayer() {
+            if (player.invulnTimer > 0) return;
+            lives--;
+            SFX.hurt();
+            addParticles(player.x + player.w / 2, player.y + player.h / 2, '#ef4444', 12);
+            player.invulnTimer = 90;
+            player.vy = -8;
+            player.vx = -player.facing * 5;
+            updateHUD();
 
-  // --- RYSOWANIE ---
-  function drawBackground(lvl) {
-    const grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, lvl.skyTop);
-    grad.addColorStop(1, lvl.skyBot);
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, H);
+            if (lives <= 0) {
+                gameState = 'gameover';
+                SFX.gameover();
+                showOverlay(
+                    'GAME OVER',
+                    'Pikachu potrzebuje odpoczynku w Poké Center!',
+                    'ZAGRAJ PONOWNIE',
+                    '#ef4444',
+                    startGame
+                );
+            }
+        }
 
-    if (lvl.theme === "mountain" || lvl.theme === "forest") {
-      ctx.fillStyle = "rgba(255,255,255,0.75)";
-      for (let i = 0; i < 30; i++) {
-        const sx = ((i * 97 - camX * 0.1) % W + W) % W;
-        const sy = (i * 53) % 210;
-        ctx.fillRect(sx, sy, 2, 2);
-      }
-    }
-    if (lvl.theme === "meadow" || lvl.theme === "beach") {
-      ctx.fillStyle = "rgba(255,255,255,0.85)";
-      for (let i = 0; i < 6; i++) {
-        const cx = ((i * 220 - camX * 0.2) % (W + 160) + (W + 160)) % (W + 160) - 80;
-        ctx.fillRect(cx, 65 + (i % 2) * 35, 70, 20);
-        ctx.fillRect(cx + 15, 50 + (i % 2) * 35, 40, 20);
-      }
-    }
-    if (lvl.theme === "volcano") {
-      ctx.fillStyle = "#ff5a1f";
-      ctx.fillRect(0, GROUND_Y + 46, W, 24);
-    }
-    if (lvl.theme === "beach") {
-      ctx.fillStyle = "#19a7e0";
-      ctx.fillRect(0, GROUND_Y - 26, W, 26);
-    }
-    if (lvl.theme === "forest") {
-      ctx.fillStyle = "#183626";
-      for (let i = 0; i < 8; i++) {
-        const tx = ((i * 170 - camX * 0.35) % (W + 100) + (W + 100)) % (W + 100) - 50;
-        ctx.fillRect(tx, 160, 26, 250);
-        ctx.beginPath();
-        ctx.arc(tx + 13, 170, 46, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-  }
+        function rectOverlap(a, b) {
+            return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+        }
 
-  function drawPikachu(p) {
-    if (p.invuln > 0 && Math.floor(time / 4) % 2 === 0) return;
-    const x = p.x - camX;
-    const y = p.y;
+        // ==================== LOGIKA ====================
+        function update() {
+            if (gameState !== 'playing') return;
+            animationFrame++;
 
-    ctx.save();
-    if (p.superTimer > 0) {
-      ctx.shadowColor = "#ffea00";
-      ctx.shadowBlur = 16;
-    }
-    // Ogon
-    ctx.fillStyle = "#f7d02c";
-    const tx = p.facing === 1 ? x - 10 : x + p.w - 2;
-    ctx.fillRect(tx, y + 14, 12, 6);
-    ctx.fillRect(tx + (p.facing === 1 ? -4 : 6), y + 8, 8, 6);
-    // Uszy
-    ctx.fillStyle = "#f7d02c";
-    ctx.fillRect(x + 4, y - 10, 7, 14);
-    ctx.fillRect(x + p.w - 11, y - 10, 7, 14);
-    ctx.fillStyle = "#111";
-    ctx.fillRect(x + 4, y - 10, 7, 5);
-    ctx.fillRect(x + p.w - 11, y - 10, 7, 5);
-    // Ciało
-    ctx.fillStyle = "#f7d02c";
-    ctx.fillRect(x, y, p.w, p.h - 4);
-    // Oczy i policzki
-    const eyeX = p.facing === 1 ? x + 22 : x + 6;
-    ctx.fillStyle = "#111";
-    ctx.fillRect(eyeX, y + 11, 5, 5);
-    ctx.fillStyle = "#e63946";
-    ctx.fillRect(p.facing === 1 ? x + 19 : x + 4, y + 20, 7, 5);
-    // Nóżki
-    ctx.fillStyle = "#c99700";
-    ctx.fillRect(x + 5, y + p.h - 4, 9, 4);
-    ctx.fillRect(x + p.w - 14, y + p.h - 4, 9, 4);
-    ctx.restore();
-  }
+            if (player.invulnTimer > 0) player.invulnTimer--;
+            if (player.powerTimer > 0) {
+                player.powerTimer--;
+                if (player.powerTimer === 0) updateHUD();
+            }
 
-  function drawEnemy(e) {
-    if (e.dead) return;
-    const x = e.x - camX;
-    const y = e.y;
+            const speed = player.powerTimer > 0 ? 0.95 : 0.72;
+            const maxSpeed = player.powerTimer > 0 ? 7.2 : 5.2;
 
-    if (e.type === "rattata") {
-      ctx.fillStyle = "#8a56ac";
-      ctx.fillRect(x, y + 4, e.w, e.h - 4);
-      ctx.fillStyle = "#f5f5dc";
-      ctx.fillRect(x + 6, y + e.h - 10, e.w - 12, 8);
-    } else if (e.type === "zubat") {
-      ctx.fillStyle = "#3a4fa0";
-      ctx.fillRect(x + 8, y + 6, e.w - 16, e.h - 10);
-      const wing = Math.sin(time * 0.25) * 6;
-      ctx.fillStyle = "#6c7be0";
-      ctx.fillRect(x - 6, y + wing, 14, 10);
-      ctx.fillRect(x + e.w - 8, y + wing, 14, 10);
-    } else if (e.type === "geodude") {
-      ctx.fillStyle = "#8d8a85";
-      ctx.fillRect(x + 4, y, e.w - 8, e.h);
-      ctx.fillStyle = "#5c5955";
-      ctx.fillRect(x - 4, y + 12, 8, 12);
-      ctx.fillRect(x + e.w - 4, y + 12, 8, 12);
-    } else if (e.type === "gastly") {
-      ctx.fillStyle = "rgba(110, 48, 160, 0.7)";
-      ctx.beginPath();
-      ctx.arc(x + e.w / 2, y + e.h / 2, 18, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#1b1024";
-      ctx.beginPath();
-      ctx.arc(x + e.w / 2, y + e.h / 2, 13, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(x + 10, y + 10, 6, 4);
-      ctx.fillRect(x + 20, y + 10, 6, 4);
-    } else if (e.type === "tentacool") {
-      ctx.fillStyle = "#2980b9";
-      ctx.fillRect(x + 4, y, e.w - 8, 18);
-      ctx.fillStyle = "#e74c3c";
-      ctx.fillRect(x + 8, y + 6, 6, 6);
-      ctx.fillRect(x + 18, y + 6, 6, 6);
-      ctx.fillStyle = "#7fb3d5";
-      ctx.fillRect(x + 6, y + 18, 4, 16);
-      ctx.fillRect(x + 14, y + 18, 4, 16);
-      ctx.fillRect(x + 22, y + 18, 4, 16);
-    } else if (e.type === "voltorb") {
-      ctx.fillStyle = "#e63946";
-      ctx.fillRect(x, y, e.w, e.h / 2);
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(x, y + e.h / 2, e.w, e.h / 2);
-      ctx.fillStyle = "#111";
-      ctx.fillRect(x + 7, y + 9, 6, 4);
-      ctx.fillRect(x + 19, y + 9, 6, 4);
-    } else if (e.type === "meowth") {
-      ctx.fillStyle = "#f2deb6";
-      ctx.fillRect(x, y + 8, e.w, e.h - 8);
-      ctx.fillRect(x + 4, y, 10, 12);
-      ctx.fillRect(x + e.w - 14, y, 10, 12);
-      ctx.fillStyle = "#f7d02c";
-      ctx.fillRect(x + e.w / 2 - 4, y + 10, 8, 10);
-      ctx.fillStyle = "#e63946";
-      ctx.fillRect(x, y - 10, e.w, 6);
-      ctx.fillStyle = "#2ecc71";
-      ctx.fillRect(x, y - 10, (e.w * e.hp) / e.maxHp, 6);
-    }
-  }
+            if (keys.left) {
+                player.vx -= speed;
+                player.facing = -1;
+                player.animTimer += 0.25;
+            }
+            if (keys.right) {
+                player.vx += speed;
+                player.facing = 1;
+                player.animTimer += 0.25;
+            }
 
-  function draw() {
-    const lvl = LEVELS[currentLevelIdx];
-    drawBackground(lvl);
+            if (player.vx > maxSpeed) player.vx = maxSpeed;
+            if (player.vx < -maxSpeed) player.vx = -maxSpeed;
+            if (!keys.left && !keys.right) {
+                player.vx *= FRICTION;
+                if (Math.abs(player.vx) < 0.1) player.vx = 0;
+            }
 
-    // Ziemia
-    ctx.fillStyle = lvl.dirt;
-    ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
-    ctx.fillStyle = lvl.ground;
-    ctx.fillRect(0, GROUND_Y, W, 14);
+            // Skok i podwójny skok
+            if (keys.jumpPressed) {
+                if (player.onGround) {
+                    player.vy = player.powerTimer > 0 ? -14.0 : -12.5;
+                    player.onGround = false;
+                    player.jumpsLeft = 1;
+                    SFX.jump();
+                    addParticles(player.x + player.w / 2, player.y + player.h, '#fef08a', 5);
+                } else if (player.jumpsLeft > 0) {
+                    player.vy = player.powerTimer > 0 ? -17.0 : -15.4;
+                    player.jumpsLeft = 0;
+                    SFX.doubleJump();
+                    addParticles(player.x + player.w / 2, player.y + player.h, '#facc15', 8);
+                    addParticles(player.x + player.w / 2, player.y + player.h, '#ffffff', 6);
+                }
+            }
+            keys.jumpPressed = false;
 
-    // Platformy
-    for (const p of plats) {
-      if (p.x + p.w < camX || p.x > camX + W) continue;
-      ctx.fillStyle = lvl.dirt;
-      ctx.fillRect(p.x - camX, p.y, p.w, p.h);
-      ctx.fillStyle = lvl.ground;
-      ctx.fillRect(p.x - camX, p.y, p.w, 6);
-    }
+            player.vy = Math.min(15, player.vy + GRAVITY);
+            player.x = Math.max(0, Math.min(level.width - player.w, player.x + player.vx));
 
-    // Bloki [?]
-    for (const b of blocks) {
-      if (b.x + b.w < camX || b.x > camX + W) continue;
-      ctx.fillStyle = b.used ? "#7d6b52" : "#f7b500";
-      ctx.fillRect(b.x - camX, b.y, b.w, b.h);
-      ctx.strokeStyle = "#111";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(b.x - camX, b.y, b.w, b.h);
-      if (!b.used) {
-        ctx.fillStyle = "#fff";
-        ctx.font = "bold 22px monospace";
-        ctx.fillText("?", b.x - camX + 12, b.y + 26);
-      }
-    }
+            for (const p of level.pipes) {
+                if (rectOverlap(player, p)) {
+                    player.x = player.vx > 0 ? p.x - player.w : p.x + p.w;
+                    player.vx = 0;
+                }
+            }
+            for (const b of level.blocks) {
+                const br = { x: b.x, y: b.y, w: TILE, h: TILE };
+                if (rectOverlap(player, br)) {
+                    player.x = player.vx > 0 ? br.x - player.w : br.x + br.w;
+                    player.vx = 0;
+                }
+            }
 
-    // Przedmioty
-    for (const it of items) {
-      const ix = it.x - camX;
-      if (it.type === "ball") {
-        ctx.fillStyle = "#e63946";
-        ctx.fillRect(ix, it.y, it.w, it.h / 2);
-        ctx.fillStyle = "#fff";
-        ctx.fillRect(ix, it.y + it.h / 2, it.w, it.h / 2);
-        ctx.fillStyle = "#111";
-        ctx.fillRect(ix, it.y + it.h / 2 - 1, it.w, 2);
-      } else {
-        ctx.fillStyle = "#ff4fa3";
-        ctx.beginPath();
-        ctx.arc(ix + 12, it.y + 14, 10, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#2ecc71";
-        ctx.fillRect(ix + 10, it.y, 6, 6);
-      }
-    }
+            const prevY = player.y;
+            player.y += player.vy;
+            player.onGround = false;
 
-    // Flaga mety
-    const fx = lvl.length - 85 - camX;
-    if (fx > -60 && fx < W + 60) {
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(fx, GROUND_Y - 170, 8, 170);
-      ctx.fillStyle = "#e63946";
-      ctx.fillRect(fx + 8, GROUND_Y - 170, 48, 32);
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(fx + 22, GROUND_Y - 160, 14, 12);
-    }
+            if (player.y + player.h >= level.groundY && prevY + player.h <= level.groundY + 20 && !isOverPit(player.x, player.w)) {
+                player.y = level.groundY - player.h;
+                player.vy = 0;
+                player.onGround = true;
+                player.jumpsLeft = 2;
+            }
 
-    // Przeciwnicy i gracz
-    enemies.forEach(drawEnemy);
-    drawPikachu(player);
+            for (const plat of level.platforms) {
+                if (player.vy >= 0 && player.x + player.w > plat.x + 4 && player.x < plat.x + plat.w - 4 &&
+                    prevY + player.h <= plat.y + 10 && player.y + player.h >= plat.y) {
+                    player.y = plat.y - player.h;
+                    player.vy = 0;
+                    player.onGround = true;
+                    player.jumpsLeft = 2;
+                }
+            }
 
-    // Cząsteczki
-    for (const p of particles) {
-      ctx.fillStyle = p.color;
-      ctx.fillRect(p.x - camX, p.y, p.size, p.size);
-    }
-  }
+            for (const p of level.pipes) {
+                if (rectOverlap(player, p) && player.vy >= 0 && prevY + player.h <= p.y + 14) {
+                    player.y = p.y - player.h;
+                    player.vy = 0;
+                    player.onGround = true;
+                    player.jumpsLeft = 2;
+                }
+            }
 
-  function loop() {
-    update();
-    draw();
-    requestAnimationFrame(loop);
-  }
+            for (const b of level.blocks) {
+                if (b.bump > 0) b.bump -= 1.2;
+                const br = { x: b.x, y: b.y, w: TILE, h: TILE };
+                if (rectOverlap(player, br)) {
+                    if (player.vy > 0 && prevY + player.h <= br.y + 12) {
+                        player.y = br.y - player.h;
+                        player.vy = 0;
+                        player.onGround = true;
+                        player.jumpsLeft = 2;
+                    } else if (player.vy < 0 && prevY >= br.y + br.h - 14) {
+                        player.y = br.y + br.h;
+                        player.vy = 1;
+                        if (!b.hit) {
+                            b.hit = true;
+                            b.bump = 10;
+                            if (b.type === 'ball') {
+                                pokeballsCount++;
+                                score += 100;
+                                SFX.coin();
+                                addFloatingText(b.x + 24, b.y - 10, '+100', '#fef08a');
+                                addParticles(b.x + 24, b.y, '#ef4444', 8);
+                            } else {
+                                SFX.powerup();
+                                items.push({ x: b.x + 12, y: b.y - 26, w: 26, h: 26, vx: 2.2, vy: -4, type: 'berry' });
+                            }
+                            updateHUD();
+                        } else {
+                            SFX.bump();
+                        }
+                    }
+                }
+            }
 
-  loadLevel(0, false);
-  loop();
-})();
-</script>
+            if (player.y > GAME_H + 60) {
+                damagePlayer();
+                if (lives > 0) {
+                    player.x = Math.max(80, cameraX + 60);
+                    player.y = 120;
+                    player.vx = 0;
+                    player.vy = 0;
+                }
+            }
+
+            for (let i = level.coins.length - 1; i >= 0; i--) {
+                const c = level.coins[i];
+                if (Math.hypot((player.x + player.w / 2) - c.x, (player.y + player.h / 2) - c.y) < 32) {
+                    level.coins.splice(i, 1);
+                    pokeballsCount++;
+                    score += 100;
+                    SFX.coin();
+                    addParticles(c.x, c.y, '#fef08a', 6);
+                    addFloatingText(c.x, c.y - 10, '+100', '#fff');
+                    updateHUD();
+                }
+            }
+
+            for (let i = items.length - 1; i >= 0; i--) {
+                const it = items[i];
+                it.vy += 0.45;
+                it.x += it.vx;
+                it.y += it.vy;
+                if (it.y + it.h >= level.groundY && !isOverPit(it.x, it.w)) {
+                    it.y = level.groundY - it.h;
+                    it.vy = 0;
+                }
+                for (const p of level.pipes) if (rectOverlap(it, p)) it.vx *= -1;
+                if (rectOverlap(player, it)) {
+                    items.splice(i, 1);
+                    SFX.powerup();
+                    if (lives < maxLives) {
+                        lives++;
+                        addFloatingText(player.x, player.y - 16, '+1 SERCE!', '#4ade80');
+                    } else {
+                        score += 300;
+                        addFloatingText(player.x, player.y - 16, 'SUPER MOC!', '#facc15');
+                    }
+                    player.powerTimer = 420;
+                    addParticles(player.x + player.w / 2, player.y + player.h / 2, '#facc15', 14);
+                    updateHUD();
+                }
+            }
+
+            // Przeciwnicy (7 typów!)
+            for (const e of level.enemies) {
+                if (!e.alive) {
+                    if (e.squash > 0) e.squash--;
+                    continue;
+                }
+                if (e.hurtTimer > 0) e.hurtTimer--;
+
+                const spd = e.type === 'voltorb' ? 3.2 : (e.type === 'meowth' ? 2.4 : (e.type === 'zubat' ? 2.0 : 1.4));
+                e.x += e.dir * spd;
+                if (e.x <= e.minX) e.dir = 1;
+                if (e.x >= e.maxX) e.dir = -1;
+
+                if (e.type === 'zubat') e.y = e.baseY + Math.sin(animationFrame * 0.09 + e.minX) * 28;
+                else if (e.type === 'gastly') e.y = e.baseY + Math.sin(animationFrame * 0.06 + e.minX) * 34;
+                else if (e.type === 'tentacool') e.y = e.baseY - Math.abs(Math.sin(animationFrame * 0.08 + e.minX)) * 38;
+
+                const ew = e.type === 'meowth' ? 52 : 36;
+                const eh = e.type === 'meowth' ? 52 : 34;
+                const er = { x: e.x, y: e.y, w: ew, h: eh };
+
+                if (rectOverlap(player, er)) {
+                    if (player.vy > 0 && prevY + player.h <= er.y + 22) {
+                        if (e.type === 'meowth' && e.hp > 1 && e.hurtTimer === 0) {
+                            e.hp--;
+                            e.hurtTimer = 28;
+                            player.vy = -12.5;
+                            player.jumpsLeft = 2;
+                            SFX.bossHit();
+                            addParticles(e.x + ew / 2, e.y + 12, '#facc15', 14);
+                            addFloatingText(e.x + ew / 2, e.y - 10, 'HIT! 1 HP', '#fb923c');
+                        } else if (!e.hurtTimer) {
+                            e.alive = false;
+                            e.squash = 24;
+                            player.vy = -11.0;
+                            player.jumpsLeft = 2;
+                            const pts = e.type === 'meowth' ? 1000 : 200;
+                            score += pts;
+                            SFX.stomp();
+                            addParticles(e.x + ew / 2, e.y + eh / 2, e.type === 'meowth' ? '#facc15' : '#a855f7', 16);
+                            addFloatingText(e.x + ew / 2, e.y, `+${pts}`, '#facc15');
+                            updateHUD();
+                        }
+                    } else if (!e.hurtTimer) {
+                        damagePlayer();
+                    }
+                }
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const pt = particles[i];
+                pt.x += pt.vx;
+                pt.y += pt.vy;
+                pt.vy += 0.25;
+                pt.life--;
+                if (pt.life <= 0) particles.splice(i, 1);
+            }
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y -= 1;
+                ft.life--;
+                if (ft.life <= 0) floatingTexts.splice(i, 1);
+            }
+
+            const targetCam = player.x - GAME_W * 0.35;
+            cameraX += (targetCam - cameraX) * 0.12;
+            cameraX = Math.max(0, Math.min(level.width - GAME_W, cameraX));
+
+            if (player.x + player.w >= level.goalX) {
+                SFX.win();
+                score += 500;
+                updateHUD();
+                if (currentLevelIndex < TOTAL_LEVELS - 1) {
+                    const nextLvl = createLevelData(currentLevelIndex + 1);
+                    gameState = 'levelclear';
+                    showOverlay(
+                        'POZIOM UKOŃCZONY!',
+                        `Dotarłeś do Poké Center! Następny etap: ${nextLvl.id} ${nextLvl.name}.`,
+                        'NASTĘPNY POZIOM',
+                        '#4ade80',
+                        () => {
+                            loadLevel(currentLevelIndex + 1);
+                            gameState = 'playing';
+                            startMusic(level.theme);
+                        }
+                    );
+                } else {
+                    gameState = 'victory';
+                    showOverlay(
+                        'ZWYCIĘSTWO!',
+                        'Brawo Mistrzu! Pokonałeś Meowtha i przeszedłeś wszystkie 5 poziomów!',
+                        'ZAGRAJ PONOWNIE',
+                        '#facc15',
+                        startGame
+                    );
+                }
+            }
+        }
+
+        // ==================== RENDEROWANIE ====================
+        function drawBackground() {
+            const t = level.theme;
+            const grad = ctx.createLinearGradient(0, 0, 0, GAME_H);
+            if (t === 'meadow') {
+                grad.addColorStop(0, '#38bdf8');
+                grad.addColorStop(1, '#bae6fd');
+            } else if (t === 'mountain') {
+                grad.addColorStop(0, '#0f172a');
+                grad.addColorStop(1, '#312e81');
+            } else if (t === 'forest') {
+                grad.addColorStop(0, '#1e1b4b');
+                grad.addColorStop(1, '#064e3b');
+            } else if (t === 'beach') {
+                grad.addColorStop(0, '#0ea5e9');
+                grad.addColorStop(1, '#fef08a');
+            } else {
+                grad.addColorStop(0, '#450a0a');
+                grad.addColorStop(1, '#dc2626');
+            }
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, GAME_W, GAME_H);
+
+            // Detale tła zależne od biomu
+            if (t === 'mountain') {
+                ctx.fillStyle = 'rgba(255,255,255,0.8)';
+                for (let i = 0; i < 30; i++) {
+                    const sx = ((i * 173 - cameraX * 0.1) % (GAME_W + 40) + GAME_W + 40) % (GAME_W + 40) - 20;
+                    ctx.fillRect(sx, (i * 47) % 240, 3, 3);
+                }
+            } else if (t === 'meadow' || t === 'beach') {
+                ctx.fillStyle = 'rgba(255,255,255,0.9)';
+                for (let i = 0; i < 8; i++) {
+                    const cx = ((i * 220 - cameraX * 0.2) % (GAME_W + 200) + GAME_W + 200) % (GAME_W + 200) - 100;
+                    const cy = 60 + (i % 3) * 40;
+                    ctx.fillRect(cx, cy, 60, 20);
+                    ctx.fillRect(cx + 12, cy - 12, 36, 14);
+                }
+                if (t === 'beach') {
+                    // Słońce i fale oceanu w tle
+                    ctx.fillStyle = '#fde047';
+                    ctx.beginPath();
+                    ctx.arc(GAME_W - 120, 80, 36, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#0284c7';
+                    ctx.fillRect(0, level.groundY - 38, GAME_W, 38);
+                    ctx.fillStyle = '#e0f2fe';
+                    for (let x = 0; x < GAME_W + 60; x += 60) {
+                        const wx = x - ((cameraX * 0.4 + animationFrame) % 60);
+                        ctx.fillRect(wx, level.groundY - 36, 30, 6);
+                    }
+                }
+            } else if (t === 'forest') {
+                // Ciemne drzewa w tle
+                ctx.fillStyle = '#022c22';
+                for (let i = 0; i < 14; i++) {
+                    const tx = ((i * 150 - cameraX * 0.3) % (GAME_W + 200) + GAME_W + 200) % (GAME_W + 200) - 100;
+                    ctx.fillRect(tx, level.groundY - 190, 26, 190);
+                    ctx.beginPath();
+                    ctx.arc(tx + 13, level.groundY - 190, 46, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else if (t === 'volcano') {
+                // Świecąca lawa w tle
+                ctx.fillStyle = '#f97316';
+                ctx.fillRect(0, level.groundY - 26, GAME_W, 26);
+                ctx.fillStyle = '#facc15';
+                for (let x = 0; x < GAME_W + 50; x += 50) {
+                    const lx = x - ((cameraX * 0.5 + animationFrame * 1.2) % 50);
+                    ctx.fillRect(lx, level.groundY - 24, 24, 6);
+                }
+            }
+
+            // Wzgórza
+            if (t !== 'beach') {
+                ctx.fillStyle = t === 'meadow' ? '#22c55e' : (t === 'mountain' ? '#1e1b4b' : (t === 'forest' ? '#065f46' : '#7f1d1d'));
+                for (let i = 0; i < 10; i++) {
+                    const hx = ((i * 280 - cameraX * 0.35) % (GAME_W + 400) + GAME_W + 400) % (GAME_W + 400) - 200;
+                    ctx.beginPath();
+                    ctx.arc(hx + 100, level.groundY, 110, Math.PI, 0);
+                    ctx.fill();
+                }
+            }
+        }
+
+        function drawGround() {
+            const t = level.theme;
+            const palette = {
+                meadow: ['#92400e', '#78350f', '#22c55e', '#4ade80'],
+                mountain: ['#44403c', '#292524', '#6366f1', '#818cf8'],
+                forest: ['#3f3f46', '#27272a', '#15803d', '#22c55e'],
+                beach: ['#d97706', '#b45309', '#fde047', '#fef08a'],
+                volcano: ['#1c1917', '#0c0a09', '#dc2626', '#f97316']
+            }[t];
+
+            let startX = 0;
+            const segments = [];
+            for (const [pStart, pEnd] of level.pits) {
+                segments.push([startX, pStart]);
+                startX = pEnd;
+            }
+            segments.push([startX, level.width]);
+
+            for (const [s, e] of segments) {
+                if (e < cameraX || s > cameraX + GAME_W) continue;
+                const drawS = Math.max(s, cameraX);
+                const drawW = Math.min(e, cameraX + GAME_W) - drawS;
+                const dx = drawS - cameraX;
+
+                ctx.fillStyle = palette[0];
+                ctx.fillRect(dx, level.groundY, drawW, GAME_H - level.groundY);
+                ctx.fillStyle = palette[1];
+                for (let x = Math.floor(drawS / 32) * 32; x < drawS + drawW; x += 32) {
+                    ctx.fillRect(x - cameraX + 4, level.groundY + 28, 12, 8);
+                    ctx.fillRect(x - cameraX + 18, level.groundY + 54, 10, 8);
+                }
+                ctx.fillStyle = palette[2];
+                ctx.fillRect(dx, level.groundY, drawW, 18);
+                ctx.fillStyle = palette[3];
+                ctx.fillRect(dx, level.groundY, drawW, 6);
+            }
+        }
+
+        function drawPlatforms() {
+            const topCol = { meadow: '#22c55e', mountain: '#818cf8', forest: '#16a34a', beach: '#fde047', volcano: '#f97316' }[level.theme];
+            const bodyCol = { meadow: '#92400e', mountain: '#57534e', forest: '#3f3f46', beach: '#d97706', volcano: '#292524' }[level.theme];
+            for (const p of level.platforms) {
+                const dx = p.x - cameraX;
+                if (dx + p.w < 0 || dx > GAME_W) continue;
+                ctx.fillStyle = bodyCol;
+                ctx.fillRect(dx, p.y, p.w, p.h);
+                ctx.fillStyle = topCol;
+                ctx.fillRect(dx, p.y, p.w, 10);
+                ctx.strokeStyle = '#1f2937';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(dx, p.y, p.w, p.h);
+            }
+        }
+
+        function drawPipes() {
+            for (const p of level.pipes) {
+                const dx = p.x - cameraX;
+                if (dx + p.w < 0 || dx > GAME_W) continue;
+                ctx.fillStyle = '#16a34a';
+                ctx.fillRect(dx + 4, p.y + 16, p.w - 8, p.h - 16);
+                ctx.fillStyle = '#4ade80';
+                ctx.fillRect(dx + 10, p.y + 16, 10, p.h - 16);
+                ctx.strokeStyle = '#064e3b';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(dx + 4, p.y + 16, p.w - 8, p.h - 16);
+                ctx.fillStyle = '#15803d';
+                ctx.fillRect(dx, p.y, p.w, 18);
+                ctx.fillStyle = '#4ade80';
+                ctx.fillRect(dx + 8, p.y + 3, 12, 12);
+                ctx.strokeRect(dx, p.y, p.w, 18);
+            }
+        }
+
+        function drawBlocks() {
+            for (const b of level.blocks) {
+                const dx = b.x - cameraX;
+                const dy = b.y - b.bump;
+                if (dx + TILE < 0 || dx > GAME_W) continue;
+                ctx.fillStyle = b.hit ? '#78716c' : '#facc15';
+                ctx.fillRect(dx, dy, TILE, TILE);
+                ctx.strokeStyle = '#1f2937';
+                ctx.lineWidth = 4;
+                ctx.strokeRect(dx, dy, TILE, TILE);
+                if (!b.hit) {
+                    ctx.fillStyle = '#fef9c3';
+                    ctx.fillRect(dx + 4, dy + 4, TILE - 8, 6);
+                    ctx.fillStyle = '#1f2937';
+                    ctx.font = 'bold 24px "Press Start 2P", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('?', dx + TILE / 2 + 1, dy + 35);
+                }
+            }
+        }
+
+        function drawPokeball(x, y, r) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.beginPath();
+            ctx.arc(0, 0, r, Math.PI, 0);
+            ctx.fillStyle = '#ef4444';
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(0, 0, r, 0, Math.PI);
+            ctx.fillStyle = '#fff';
+            ctx.fill();
+            ctx.strokeStyle = '#111827';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(-r, 0);
+            ctx.lineTo(r, 0);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 0.35, 0, Math.PI * 2);
+            ctx.fillStyle = '#fff';
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawCoinsAndItems() {
+            const bob = Math.sin(animationFrame * 0.1) * 4;
+            for (const c of level.coins) {
+                const dx = c.x - cameraX;
+                if (dx < -20 || dx > GAME_W + 20) continue;
+                drawPokeball(dx, c.y + bob, 11);
+            }
+            for (const it of items) {
+                const dx = it.x - cameraX;
+                ctx.save();
+                ctx.translate(dx + it.w / 2, it.y + it.h / 2);
+                ctx.fillStyle = '#22c55e';
+                ctx.fillRect(-4, -15, 10, 6);
+                ctx.beginPath();
+                ctx.arc(0, 0, 12, 0, Math.PI * 2);
+                ctx.fillStyle = '#ec4899';
+                ctx.fill();
+                ctx.strokeStyle = '#111827';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.fillStyle = '#fbcfe8';
+                ctx.fillRect(-5, -5, 4, 4);
+                ctx.restore();
+            }
+        }
+
+        function drawEnemies() {
+            for (const e of level.enemies) {
+                if (!e.alive && e.squash <= 0) continue;
+                if (e.hurtTimer > 0 && Math.floor(e.hurtTimer / 4) % 2 === 0) continue;
+                const dx = e.x - cameraX;
+                if (dx + 60 < 0 || dx > GAME_W + 60) continue;
+
+                const ew = e.type === 'meowth' ? 52 : 36;
+                const eh = e.type === 'meowth' ? 52 : 34;
+
+                ctx.save();
+                ctx.translate(dx + ew / 2, e.y + eh);
+                if (!e.alive) ctx.scale(1.25, 0.35);
+
+                if (e.type === 'rattata') {
+                    ctx.fillStyle = '#7e22ce';
+                    ctx.fillRect(-16, -26, 32, 22);
+                    ctx.fillRect(-14, -34, 8, 10);
+                    ctx.fillRect(6, -34, 8, 10);
+                    ctx.fillStyle = '#fff';
+                    ctx.fillRect(e.dir > 0 ? 4 : -10, -20, 6, 6);
+                    ctx.fillStyle = '#000';
+                    ctx.fillRect(e.dir > 0 ? 6 : -10, -18, 3, 3);
+                } else if (e.type === 'zubat') {
+                    const wing = Math.sin(animationFrame * 0.35) * 8;
+                    ctx.fillStyle = '#1e3a8a';
+                    ctx.fillRect(-24, -22 + wing, 14, 10);
+                    ctx.fillRect(10, -22 + wing, 14, 10);
+                    ctx.fillStyle = '#3b82f6';
+                    ctx.beginPath();
+                    ctx.arc(0, -18, 12, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#fff';
+                    ctx.fillRect(-4, -15, 8, 4);
+                } else if (e.type === 'geodude') {
+                    ctx.fillStyle = '#78716c';
+                    ctx.fillRect(-16, -28, 32, 24);
+                    ctx.fillRect(-22, -20, 8, 8);
+                    ctx.fillRect(14, -20, 8, 8);
+                    ctx.strokeStyle = '#1c1917';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(-16, -28, 32, 24);
+                    ctx.fillStyle = '#000';
+                    ctx.fillRect(-8, -20, 5, 4);
+                    ctx.fillRect(3, -20, 5, 4);
+                } else if (e.type === 'gastly') {
+                    ctx.fillStyle = 'rgba(88, 28, 135, 0.75)';
+                    ctx.beginPath();
+                    ctx.arc(0, -20, 20, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#111827';
+                    ctx.beginPath();
+                    ctx.arc(0, -20, 13, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#fff';
+                    ctx.fillRect(-8, -26, 6, 5);
+                    ctx.fillRect(2, -26, 6, 5);
+                    ctx.fillStyle = '#ef4444';
+                    ctx.fillRect(-6, -14, 12, 3);
+                } else if (e.type === 'tentacool') {
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(0, -24, 15, Math.PI, 0);
+                    ctx.fill();
+                    ctx.fillStyle = '#ef4444';
+                    ctx.fillRect(-9, -32, 5, 5);
+                    ctx.fillRect(4, -32, 5, 5);
+                    ctx.fillStyle = '#0284c7';
+                    ctx.fillRect(-10, -24, 4, 22);
+                    ctx.fillRect(-2, -24, 4, 22);
+                    ctx.fillRect(6, -24, 4, 22);
+                } else if (e.type === 'voltorb') {
+                    ctx.beginPath();
+                    ctx.arc(0, -17, 17, Math.PI, 0);
+                    ctx.fillStyle = '#ef4444';
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(0, -17, 17, 0, Math.PI);
+                    ctx.fillStyle = '#fff';
+                    ctx.fill();
+                    ctx.strokeStyle = '#111827';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(0, -17, 17, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.fillStyle = '#000';
+                    ctx.fillRect(-8, -22, 5, 4);
+                    ctx.fillRect(3, -22, 5, 4);
+                } else if (e.type === 'meowth') {
+                    // Finałowy Boss Meowth!
+                    ctx.fillStyle = '#fef3c7';
+                    ctx.fillRect(-22, -40, 44, 38);
+                    ctx.strokeStyle = '#78350f';
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(-22, -40, 44, 38);
+                    // Uszy
+                    ctx.fillStyle = '#fef3c7';
+                    ctx.fillRect(-20, -52, 10, 14);
+                    ctx.fillRect(10, -52, 10, 14);
+                    ctx.fillStyle = '#1f2937';
+                    ctx.fillRect(-20, -52, 10, 6);
+                    ctx.fillRect(10, -52, 10, 6);
+                    // Złota moneta na czole
+                    ctx.fillStyle = '#facc15';
+                    ctx.fillRect(-4, -38, 8, 12);
+                    // Oczy
+                    ctx.fillStyle = '#000';
+                    ctx.fillRect(-12, -22, 6, 8);
+                    ctx.fillRect(6, -22, 6, 8);
+                    // Pasek HP bossa
+                    if (e.alive) {
+                        ctx.fillStyle = '#111827';
+                        ctx.fillRect(-20, -64, 40, 7);
+                        ctx.fillStyle = e.hp === 2 ? '#4ade80' : '#ef4444';
+                        ctx.fillRect(-19, -63, e.hp * 19, 5);
+                    }
+                }
+                ctx.restore();
+            }
+        }
+
+        function drawGoal() {
+            const gx = level.goalX - cameraX;
+            if (gx > GAME_W + 200 || gx < -200) return;
+
+            ctx.fillStyle = '#374151';
+            ctx.fillRect(gx, level.groundY - 190, 8, 190);
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(gx + 8, level.groundY - 184, 58, 38);
+            ctx.strokeStyle = '#111827';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(gx + 8, level.groundY - 184, 58, 38);
+            drawPokeball(gx + 37, level.groundY - 165, 11);
+
+            const pcX = gx + 75;
+            const pcY = level.groundY - 105;
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(pcX, pcY, 130, 105);
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(pcX - 6, pcY - 18, 142, 26);
+            ctx.strokeStyle = '#1f2937';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(pcX, pcY, 130, 105);
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(pcX + 45, level.groundY - 48, 40, 48);
+            ctx.strokeRect(pcX + 45, level.groundY - 48, 40, 48);
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 14px "Press Start 2P", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('PC', pcX + 65, pcY + 2);
+        }
+
+        function drawPlayer() {
+            if (player.invulnTimer > 0 && Math.floor(player.invulnTimer / 5) % 2 === 0) return;
+            const dx = player.x - cameraX;
+            const dy = player.y;
+            ctx.save();
+            ctx.translate(dx + player.w / 2, dy + player.h / 2);
+            ctx.scale(player.facing, 1);
+            if (player.powerTimer > 0) {
+                ctx.shadowColor = '#facc15';
+                ctx.shadowBlur = 16;
+            }
+            ctx.fillStyle = '#92400e';
+            ctx.fillRect(-24, 4, 8, 8);
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(-28, -6, 12, 12);
+            ctx.fillRect(-12, -30, 8, 16);
+            ctx.fillRect(4, -30, 8, 16);
+            ctx.fillStyle = '#111827';
+            ctx.fillRect(-12, -30, 8, 6);
+            ctx.fillRect(4, -30, 8, 6);
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(-15, -16, 30, 32);
+            ctx.strokeStyle = '#713f12';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(-15, -16, 30, 32);
+            ctx.fillStyle = '#111827';
+            ctx.fillRect(4, -8, 6, 6);
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(5, -7, 2, 2);
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(6, 0, 7, 7);
+            const runOffset = (Math.abs(player.vx) > 0.5 && player.onGround) ? Math.sin(player.animTimer) * 5 : 0;
+            ctx.fillStyle = '#ca8a04';
+            ctx.fillRect(-10 + runOffset, 15, 8, 6);
+            ctx.fillRect(4 - runOffset, 15, 8, 6);
+            ctx.restore();
+        }
+
+        function drawParticlesAndTexts() {
+            for (const pt of particles) {
+                ctx.fillStyle = pt.color;
+                ctx.fillRect(pt.x - cameraX, pt.y, pt.size, pt.size);
+            }
+            ctx.font = 'bold 12px "Press Start 2P", monospace';
+            ctx.textAlign = 'center';
+            for (const ft of floatingTexts) {
+                ctx.fillStyle = '#000';
+                ctx.fillText(ft.text, ft.x - cameraX + 2, ft.y + 2);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x - cameraX, ft.y);
+            }
+        }
+
+        function draw() {
+            drawBackground();
+            drawGround();
+            drawPlatforms();
+            drawPipes();
+            drawBlocks();
+            drawCoinsAndItems();
+            drawGoal();
+            drawEnemies();
+            drawPlayer();
+            drawParticlesAndTexts();
+        }
+
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        startBtn.addEventListener('click', startGame);
+
+        window.onload = () => {
+            resizeCanvas();
+            gameLoop();
+        };
+    </script>
 </body>
 </html>
