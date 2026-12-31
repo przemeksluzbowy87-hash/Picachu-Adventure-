@@ -3,9 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Pikachu Adventure - 5 Poziomów</title>
+    <meta name="theme-color" content="#071323">
+    <meta name="description" content="Pikachu Adventure — kolorowa platformówka z dziesięcioma światami, sekretami i wyzwaniami.">
+    <title>Pikachu Adventure — 10 Wielkich Światów</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
     <style>
         * {
             box-sizing: border-box;
@@ -13,7 +15,7 @@
             -webkit-user-select: none;
         }
         body {
-            font-family: 'Press Start 2P', monospace;
+            font-family: 'Nunito', system-ui, sans-serif;
             background-color: #111827;
             margin: 0;
             padding: 0;
@@ -22,8 +24,7 @@
         }
         canvas {
             display: block;
-            image-rendering: pixelated;
-            image-rendering: crisp-edges;
+            image-rendering: auto;
             width: 100%;
             height: 100%;
         }
@@ -343,6 +344,134 @@
                 opacity: 0.85;
             }
         }
+
+
+        /* ===== MODERN REMASTER: czytelniejszy, nowoczesny interfejs ===== */
+        :root { color-scheme: dark; }
+        body {
+            background:
+              radial-gradient(ellipse at 18% 18%, rgba(56,189,248,.18), transparent 34%),
+              radial-gradient(ellipse at 82% 82%, rgba(16,185,129,.16), transparent 36%),
+              #071323;
+        }
+        #game-wrapper {
+            border: 1px solid rgba(255,255,255,.32) !important;
+            border-radius: 22px !important;
+            box-shadow: 0 30px 90px rgba(0,0,0,.52), 0 0 0 6px rgba(255,255,255,.035), 0 0 55px rgba(56,189,248,.12) !important;
+            background: #7dd3fc;
+        }
+        #gameCanvas { border-radius: 19px; }
+        #hud {
+            padding: clamp(9px, 1.6vw, 18px) !important;
+            gap: 10px;
+            font-family: 'Nunito', system-ui, sans-serif;
+            font-weight: 900;
+            letter-spacing: .035em;
+            text-shadow: 0 2px 5px rgba(0,0,0,.7) !important;
+        }
+        #hud > div, #muteBtn {
+            border: 1px solid rgba(255,255,255,.24);
+            background: rgba(8,20,38,.56);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 13px;
+            padding: 8px 11px;
+            box-shadow: 0 8px 24px rgba(0,0,0,.16);
+        }
+        #hud .text-gray-200 { color: #cde7ff !important; font-size: .78em; letter-spacing: .12em; }
+        #hud .text-yellow-300 { color: #fde047 !important; }
+        #muteBtn { transition: transform .18s ease, background .18s ease; }
+        #muteBtn:hover { transform: translateY(-2px); background: rgba(8,20,38,.82); }
+        #startScreen {
+            background:
+              radial-gradient(ellipse at 50% 12%, rgba(125,211,252,.42), transparent 42%),
+              linear-gradient(145deg, rgba(7,35,67,.96), rgba(5,87,75,.96)) !important;
+            gap: 7px;
+        }
+        #startScreen > div:first-child {
+            font-family: 'Nunito', system-ui, sans-serif !important;
+            font-weight: 900;
+            font-size: clamp(28px, 5vw, 58px) !important;
+            line-height: .98 !important;
+            letter-spacing: .035em !important;
+            color: #fff !important;
+            text-shadow: 0 4px 0 #0b3152, 0 8px 26px rgba(0,0,0,.35), 0 0 28px rgba(250,204,21,.25) !important;
+        }
+        #startScreen > div:first-child::first-line { color: #fde047; }
+        #startScreen > div:nth-child(2) {
+            font-family: 'Nunito', system-ui, sans-serif;
+            font-size: clamp(10px, 1.1vw, 13px) !important;
+            font-weight: 700;
+            line-height: 1.55 !important;
+            background: rgba(4,17,34,.48) !important;
+            border: 1px solid rgba(255,255,255,.25) !important;
+            border-radius: 18px !important;
+            box-shadow: 0 14px 36px rgba(0,0,0,.16);
+        }
+        #startScreen > div:nth-child(3) > div:first-child {
+            font-family: 'Nunito', system-ui, sans-serif;
+            font-weight: 900;
+            letter-spacing: .12em;
+        }
+        .lvl-btn {
+            border: 1px solid rgba(253,224,71,.55) !important;
+            border-radius: 11px !important;
+            background: rgba(5,22,42,.48) !important;
+            color: #f8fafc !important;
+            font-family: 'Nunito', system-ui, sans-serif;
+            font-weight: 900;
+            box-shadow: 0 4px 12px rgba(0,0,0,.13);
+            transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+        }
+        .lvl-btn:hover { transform: translateY(-2px); background: rgba(250,204,21,.2) !important; }
+        .lvl-btn.active {
+            color: #172033 !important;
+            background: linear-gradient(135deg,#fde047,#f59e0b) !important;
+            box-shadow: 0 5px 18px rgba(250,204,21,.3) !important;
+            transform: translateY(-2px) scale(1.035);
+        }
+        .pixel-btn {
+            border: 1px solid rgba(255,255,255,.55) !important;
+            border-radius: 14px !important;
+            background: linear-gradient(135deg,#fde047,#f59e0b) !important;
+            color: #172033 !important;
+            font-family: 'Nunito', system-ui, sans-serif;
+            font-weight: 900;
+            letter-spacing: .08em;
+            box-shadow: 0 7px 0 #a16207, 0 13px 26px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.7) !important;
+            transition: transform .16s ease, filter .16s ease, box-shadow .16s ease;
+        }
+        .pixel-btn:hover { transform: translateY(-2px); filter: brightness(1.07); }
+        .pixel-btn:active { transform: translateY(4px) !important; box-shadow: 0 2px 0 #a16207, inset 0 1px 0 rgba(255,255,255,.5) !important; }
+        #overlayScreen {
+            background: rgba(3,10,22,.82) !important;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        #overlayTitle { font-family: 'Nunito',system-ui,sans-serif; font-weight: 900; text-shadow: 0 4px 22px rgba(0,0,0,.4); }
+        #overlaySubtitle, #overlayStats { font-family: 'Nunito',system-ui,sans-serif; font-weight: 800; line-height: 1.55; }
+        .touch-btn {
+            background: rgba(7,20,38,.52) !important;
+            border: 1px solid rgba(255,255,255,.55) !important;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 24px rgba(0,0,0,.22);
+            font-family: 'Nunito',sans-serif;
+            font-weight: 900;
+            text-shadow: 0 2px 4px rgba(0,0,0,.6);
+        }
+        #btnJump { background: linear-gradient(145deg,rgba(250,204,21,.85),rgba(245,158,11,.72)) !important; color: #172033; text-shadow: none; }
+        button { -webkit-tap-highlight-color: transparent; }
+        button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+        @media (max-width: 767px) {
+            #game-wrapper { border-radius: 12px !important; }
+            #gameCanvas { border-radius: 10px; }
+            #hud > div, #muteBtn { padding: 5px 6px; border-radius: 9px; }
+            #startScreen > div:nth-child(2) { max-width: 96%; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+        }
+
     </style>
 </head>
 <body class="h-screen w-screen flex items-center justify-center bg-gray-900">
@@ -351,7 +480,7 @@
     <div id="game-wrapper" class="relative w-full h-full max-w-[1024px] max-h-[600px] bg-sky-400 shadow-2xl overflow-hidden md:rounded-2xl md:border-4 md:border-yellow-400">
         
         <!-- Canvas gry -->
-        <canvas id="gameCanvas"></canvas>
+        <canvas id="gameCanvas" aria-label="Plansza gry Pikachu Adventure" role="img"></canvas>
 
         <!-- HUD -->
         <div id="hud" class="hidden absolute top-0 left-0 right-0 p-3 md:p-4 flex justify-between items-start pointer-events-none z-10 text-white text-[10px] md:text-xs" style="text-shadow: 2px 2px 0 #000;">
@@ -405,6 +534,11 @@
                     <button data-level="2" class="lvl-btn bg-black/50 text-white text-[9px] md:text-[10px] px-3 py-2 rounded-lg cursor-pointer">1-3 Las</button>
                     <button data-level="3" class="lvl-btn bg-black/50 text-white text-[9px] md:text-[10px] px-3 py-2 rounded-lg cursor-pointer">1-4 Plaża</button>
                     <button data-level="4" class="lvl-btn bg-black/50 text-white text-[9px] md:text-[10px] px-3 py-2 rounded-lg cursor-pointer">1-5 Wulkan</button>
+                    <button data-level="5" class="lvl-btn bg-black/50 text-white text-[9px] md:text-[10px] px-3 py-2 rounded-lg cursor-pointer">2-1 Kryształy</button>
+                    <button data-level="6" class="lvl-btn bg-black/50 text-white text-[9px] md:text-[10px] px-3 py-2 rounded-lg cursor-pointer">2-2 Wyspy</button>
+                    <button data-level="7" class="lvl-btn bg-black/50 text-white text-[9px] md:text-[10px] px-3 py-2 rounded-lg cursor-pointer">2-3 Ruiny</button>
+                    <button data-level="8" class="lvl-btn bg-black/50 text-white text-[9px] md:text-[10px] px-3 py-2 rounded-lg cursor-pointer">2-4 Niebo</button>
+                    <button data-level="9" class="lvl-btn bg-black/50 text-white text-[9px] md:text-[10px] px-3 py-2 rounded-lg cursor-pointer">2-5 Liga</button>
                 </div>
             </div>
 
@@ -438,7 +572,7 @@
     <script>
         /**
          * =================================================================
-         *  PIKACHU ADVENTURE - 5 POZIOMÓW + NOWI PRZECIWNICY + MUZYKA
+         *  PIKACHU ADVENTURE - 10 WIELKICH ŚWIATÓW
          * =================================================================
          */
 
@@ -683,10 +817,10 @@
         const GRAVITY = 0.62;
         const FRICTION = 0.82;
         const TILE = 48;
-        const TOTAL_LEVELS = 5;
+        const TOTAL_LEVELS = 10;
 
         // ==================== 5 POZIOMÓW ====================
-        function createLevelData(index) {
+        function createOriginalLevelData(index) {
             const gY = GAME_H - 96;
             if (index === 0) {
                 return {
@@ -873,6 +1007,64 @@
                 ],
                 goalX: 3560
             };
+        }
+
+
+        // Rozszerzenie kampanii: 10 długich światów. Każdy z pierwszych pięciu
+        // zachowuje oryginalny układ, a druga połowa otrzymuje nowe przeszkody.
+        const BONUS_LEVELS = [
+            { id: '2-1', name: 'Jaskinia Kryształów', theme: 'mountain', enemy: 'geodude' },
+            { id: '2-2', name: 'Wyspy Szeptów', theme: 'beach', enemy: 'tentacool' },
+            { id: '2-3', name: 'Ruiny Mgieł', theme: 'forest', enemy: 'gastly' },
+            { id: '2-4', name: 'Niebo Tęczowe', theme: 'meadow', enemy: 'zubat' },
+            { id: '2-5', name: 'Liga Legend', theme: 'volcano', enemy: 'voltorb' }
+        ];
+
+        function createLevelData(index) {
+            const baseIndex = index < 5 ? index : index - 5;
+            const data = JSON.parse(JSON.stringify(createOriginalLevelData(baseIndex)));
+            const originalWidth = data.width;
+            const gY = data.groundY;
+            data.width = originalWidth * 2;
+
+            if (index >= 5) {
+                const bonus = BONUS_LEVELS[index - 5];
+                data.id = bonus.id;
+                data.name = bonus.name;
+                data.theme = bonus.theme;
+                data.enemies.forEach(e => { if (e.type !== 'meowth') e.type = bonus.enemy; });
+            }
+
+            // Nowa, rozbudowana druga połowa: naprzemienne przepaście,
+            // ruchome wyzwania platformowe, nagrody i przeciwnicy.
+            const start = originalWidth + 180;
+            const end = data.width - 420;
+            let n = 0;
+            for (let x = start; x < end; x += 520) {
+                n++;
+                if (n % 3 !== 0) data.pits.push([x + 115, x + 245]);
+                const py = gY - (150 + (n % 3) * 38);
+                data.platforms.push({ x: x + 30, y: py, w: 132 + (n % 2) * 48, h: 26 });
+                if (n % 2 === 0) data.platforms.push({ x: x + 250, y: py - 68, w: 112, h: 26 });
+                data.coins.push(
+                    { x: x + 55, y: py - 38 },
+                    { x: x + 100, y: py - 38 },
+                    { x: x + 145, y: py - 38 },
+                    { x: x + 300, y: gY - 70 }
+                );
+                data.blocks.push({ x: x + 80, y: py - 104, type: n % 2 ? 'ball' : 'berry', hit: false, bump: 0 });
+                if (n % 2 === 1) data.pipes.push({ x: x + 390, y: gY - 70, w: 60, h: 70 });
+                const enemyType = index === 9 && n > 4 ? 'meowth' : (index >= 5 ? BONUS_LEVELS[index - 5].enemy : data.enemies[0].type);
+                const ey = enemyType === 'zubat' || enemyType === 'gastly' ? py - 28 : gY - 38;
+                data.enemies.push({
+                    x: x + 300, y: ey, baseY: ey, type: enemyType,
+                    dir: n % 2 ? 1 : -1, minX: x + 250, maxX: x + 455,
+                    alive: true, squash: 0, hp: enemyType === 'meowth' ? 2 : 1,
+                    hurtTimer: 0
+                });
+            }
+            data.goalX = data.width - 170;
+            return data;
         }
 
         let level = createLevelData(0);
@@ -1658,37 +1850,108 @@
             if (player.invulnTimer > 0 && Math.floor(player.invulnTimer / 5) % 2 === 0) return;
             const dx = player.x - cameraX;
             const dy = player.y;
+            const run = (Math.abs(player.vx) > 0.5 && player.onGround) ? Math.sin(player.animTimer * 1.4) * 2.5 : 0;
+            const airborne = !player.onGround;
             ctx.save();
             ctx.translate(dx + player.w / 2, dy + player.h / 2);
             ctx.scale(player.facing, 1);
+            // Pikachu pomniejszony o 30% względem poprzedniej wersji.
+            ctx.scale(0.7, 0.7);
             if (player.powerTimer > 0) {
-                ctx.shadowColor = '#facc15';
-                ctx.shadowBlur = 16;
+                ctx.shadowColor = '#fde047';
+                ctx.shadowBlur = 20;
             }
-            ctx.fillStyle = '#92400e';
-            ctx.fillRect(-24, 4, 8, 8);
-            ctx.fillStyle = '#facc15';
-            ctx.fillRect(-28, -6, 12, 12);
-            ctx.fillRect(-12, -30, 8, 16);
-            ctx.fillRect(4, -30, 8, 16);
-            ctx.fillStyle = '#111827';
-            ctx.fillRect(-12, -30, 8, 6);
-            ctx.fillRect(4, -30, 8, 6);
-            ctx.fillStyle = '#facc15';
-            ctx.fillRect(-15, -16, 30, 32);
-            ctx.strokeStyle = '#713f12';
-            ctx.lineWidth = 2;
-            ctx.strokeRect(-15, -16, 30, 32);
-            ctx.fillStyle = '#111827';
-            ctx.fillRect(4, -8, 6, 6);
+
+            // Ogon — wyraźny, błyskawiczny zygzak wystający zza lewej strony.
+            ctx.beginPath();
+            ctx.moveTo(-13, 10); ctx.lineTo(-29, 1); ctx.lineTo(-23, -8);
+            ctx.lineTo(-39, -15); ctx.lineTo(-35, -29); ctx.lineTo(-18, -25);
+            ctx.lineTo(-28, -14); ctx.lineTo(-13, -5); ctx.lineTo(-20, 5);
+            ctx.lineTo(-8, 10); ctx.closePath();
+            ctx.fillStyle = '#facc15'; ctx.fill();
+            ctx.strokeStyle = '#171717'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(-34, -25); ctx.lineTo(-22, -21); ctx.lineTo(-29, -14);
+            ctx.strokeStyle = '#fff08a'; ctx.lineWidth = 2.5; ctx.stroke();
+
+            // Długie, lekko rozchylone uszy z czarnymi końcówkami.
+            ctx.beginPath();
+            ctx.moveTo(-15, -17); ctx.quadraticCurveTo(-26, -35, -42, -49);
+            ctx.quadraticCurveTo(-45, -52, -42, -43); ctx.lineTo(-31, -13);
+            ctx.quadraticCurveTo(-23, -8, -15, -10); ctx.closePath();
+            ctx.fillStyle = '#ffdf22'; ctx.fill(); ctx.strokeStyle = '#171717'; ctx.lineWidth = 3; ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(-42, -49); ctx.quadraticCurveTo(-31, -45, -24, -34);
+            ctx.lineTo(-31, -22); ctx.closePath(); ctx.fillStyle = '#171717'; ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(12, -16); ctx.quadraticCurveTo(23, -37, 39, -53);
+            ctx.quadraticCurveTo(43, -56, 41, -46); ctx.lineTo(31, -12);
+            ctx.quadraticCurveTo(22, -7, 13, -10); ctx.closePath();
+            ctx.fillStyle = '#ffdf22'; ctx.fill(); ctx.strokeStyle = '#171717'; ctx.lineWidth = 3; ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(39, -52); ctx.quadraticCurveTo(29, -46, 23, -34);
+            ctx.lineTo(31, -21); ctx.closePath(); ctx.fillStyle = '#171717'; ctx.fill();
+
+            // Okrągły, pulchny tułów — sylwetka inspirowana załączonym wzorem.
+            ctx.beginPath();
+            ctx.moveTo(0, -27);
+            ctx.bezierCurveTo(21, -29, 27, -13, 26, 7);
+            ctx.bezierCurveTo(27, 24, 19, 32, 0, 32);
+            ctx.bezierCurveTo(-19, 32, -27, 24, -26, 7);
+            ctx.bezierCurveTo(-27, -13, -20, -29, 0, -27);
+            ctx.closePath();
+            const bodyGrad = ctx.createLinearGradient(-24, -28, 24, 31);
+            bodyGrad.addColorStop(0, '#fff36a');
+            bodyGrad.addColorStop(0.48, '#ffdc20');
+            bodyGrad.addColorStop(1, '#efb900');
+            ctx.fillStyle = bodyGrad; ctx.fill();
+            ctx.strokeStyle = '#171717'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.stroke();
+
+            // Małe rączki po bokach, z miękkimi zaokrągleniami.
+            ctx.fillStyle = '#ffdc20'; ctx.strokeStyle = '#171717'; ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(-20, -5); ctx.quadraticCurveTo(-32, 1, -24, 13);
+            ctx.quadraticCurveTo(-18, 19, -10, 14); ctx.quadraticCurveTo(-9, 10, -15, 5);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(20, -5); ctx.quadraticCurveTo(32, 1, 24, 13);
+            ctx.quadraticCurveTo(18, 19, 10, 14); ctx.quadraticCurveTo(9, 10, 15, 5);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            // Delikatne kreski paluszków.
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(-19, 10); ctx.quadraticCurveTo(-16, 13, -14, 14); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(19, 10); ctx.quadraticCurveTo(16, 13, 14, 14); ctx.stroke();
+
+            // Krótkie nóżki i małe stópki.
+            ctx.fillStyle = '#f4c20d'; ctx.strokeStyle = '#171717'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.ellipse(-13 + run, 28 + (airborne ? -2 : 0), 9, 6, -0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(13 - run, 28 + (airborne ? -2 : 0), 9, 6, 0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+            // Duże, błyszczące oczy i charakterystyczne czerwone policzki.
+            ctx.fillStyle = '#e92720';
+            ctx.beginPath(); ctx.ellipse(-20, 2, 7.5, 8.5, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(20, 2, 7.5, 8.5, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#111';
+            ctx.beginPath(); ctx.ellipse(-9, -10, 5.2, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(9, -10, 5.2, 6.5, 0, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = '#fff';
-            ctx.fillRect(5, -7, 2, 2);
-            ctx.fillStyle = '#ef4444';
-            ctx.fillRect(6, 0, 7, 7);
-            const runOffset = (Math.abs(player.vx) > 0.5 && player.onGround) ? Math.sin(player.animTimer) * 5 : 0;
-            ctx.fillStyle = '#ca8a04';
-            ctx.fillRect(-10 + runOffset, 15, 8, 6);
-            ctx.fillRect(4 - runOffset, 15, 8, 6);
+            ctx.beginPath(); ctx.arc(-10.5, -12.5, 2, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(7.5, -12.5, 2, 0, Math.PI * 2); ctx.fill();
+
+            // Nose i uśmiechnięty pyszczek.
+            ctx.fillStyle = '#171717';
+            ctx.beginPath(); ctx.arc(0, -1, 1.7, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(-6, 3); ctx.quadraticCurveTo(0, 13, 6, 3);
+            ctx.quadraticCurveTo(0, 7, -6, 3); ctx.closePath();
+            ctx.fillStyle = '#8f1831'; ctx.fill();
+            ctx.beginPath(); ctx.moveTo(-2, 8); ctx.quadraticCurveTo(0, 10, 2, 8);
+            ctx.strokeStyle = '#ff8b9b'; ctx.lineWidth = 1.5; ctx.stroke();
+
+            if (player.powerTimer > 0) {
+                ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.fillText('✦', 28, -25);
+            }
             ctx.restore();
         }
 
